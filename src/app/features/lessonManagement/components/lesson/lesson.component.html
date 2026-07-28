@@ -1,55 +1,104 @@
-<div class="card">
-    <span class="text-900 text-xl font-bold mb-4 block">Dersler</span>
-    <div class="grid">
-        <div class="col-12 lg:col-2">
-
-            <p class="m-0 p-0 text-600 line-height-3 mr-3">Özel olarak alınan dersleri buradan girebilirsiniz. Öğretmen iseniz verdiğiniz ders çeşitlerini giriniz</p>
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Ders ve Sınıf Tanımları</span>
+            <span class="text-600 text-sm">CRM sistemindeki ders/kurs paketlerini tanımlayın, fiyatlarını ve kontenjanlarını yönetin.</span>
         </div>
-        <div class="col-12 lg:col-10">
+        <i class="pi pi-bookmark text-primary text-3xl opacity-80"></i>
+    </div>
 
+    <div class="grid">
+        <div class="col-12 lg:col-3">
+            <div class="surface-50 border-round-md p-3 border-1 border-200">
+                <span class="text-900 font-semibold block mb-2">Bilgilendirme</span>
+                <p class="m-0 p-0 text-600 line-height-3 text-sm">
+                    Dersler, şubeler altında açılan eğitim programlarıdır. Öğrenciler sisteme kaydedilirken bu ders programlarından birini seçer ve ödeme planı dersin fiyatı üzerinden otomatik hesaplanır.
+                </p>
+            </div>
+        </div>
+        <div class="col-12 lg:col-9">
             <form #lessonSaveForm="ngForm">
                 <div class="grid formgrid p-fluid">
-                    <div class="field mb-1 col-12">
-                        <label for="isim" class="font-medium text-900">İsim</label>
-                        <input id="isim" name="isim" type="text" pInputText [(ngModel)]="lessonSaveModel.name" required>
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="name" class="font-medium text-900">Dersin Adı *</label>
+                        <input id="name" name="name" type="text" pInputText [(ngModel)]="lessonSaveModel.name" placeholder="Örn: A1 Başlangıç Seviyesi" required>
                     </div>
+
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="branchId" class="font-medium text-900">Şube *</label>
+                        <p-dropdown 
+                            id="branchId" 
+                            name="branchId" 
+                            [options]="branchList" 
+                            optionLabel="name" 
+                            [(ngModel)]="lessonSaveModel.branchId" 
+                            optionValue="id"
+                            placeholder="Şube Seçiniz"
+                            [showClear]="true"
+                            required>
+                        </p-dropdown>
+                    </div>
+
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="level" class="font-medium text-900">Dil Seviyesi</label>
+                        <p-dropdown 
+                            id="level" 
+                            name="level" 
+                            [options]="levelList" 
+                            optionLabel="label" 
+                            [(ngModel)]="lessonSaveModel.level" 
+                            optionValue="value"
+                            placeholder="Seviye Seçiniz"
+                            [showClear]="true">
+                        </p-dropdown>
+                    </div>
+
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="price" class="font-medium text-900">Fiyat (TL) *</label>
+                        <input id="price" name="price" type="number" pInputText [(ngModel)]="lessonSaveModel.price" placeholder="0.00" required>
+                    </div>
+
+
+
                     <div class="field mb-4 col-12 flex justify-content-end flex-wrap">
-                        <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Kaydet" (click)="ekle()" class="w-auto mt-3" [disabled]="lessonSaveForm.form.invalid"></button>
+                        <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Ders Ekle" (click)="ekle()" class="w-auto mt-3" [disabled]="lessonSaveForm.form.invalid"></button>
                     </div>
-
-
                 </div>
             </form>
 
             <div class="grid formgrid p-fluid mt-5">
                 <div class="field mb-4 col-12">
-                    <p-table responsiveLayout="scroll" #dt [value]="lessonList" [rows]="8" [paginator]="true">
+                    <p-table responsiveLayout="scroll" #dt [value]="lessonList" [rows]="8" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
                         <ng-template pTemplate="header">
                             <tr>
-<!--                                <th pSortableColumn="id" style="width:80%" class="white-space-nowrap">ID-->
-<!--                                    <p-sortIcon field="id"></p-sortIcon>-->
-                                <th pSortableColumn="name" style="width:80%" class="white-space-nowrap">Dersin Adı
-                                    <p-sortIcon field="name"></p-sortIcon>
-                                <!-- <th pSortableColumn="ekleyen" style="width:80%" class="white-space-nowrap">Ekleyen
-                                    <p-sortIcon field="ekleyen"></p-sortIcon> -->
+                                <th pSortableColumn="name" class="white-space-nowrap">Dersin Adı <p-sortIcon field="name"></p-sortIcon></th>
+                                <th pSortableColumn="branchName" class="white-space-nowrap">Şube <p-sortIcon field="branchName"></p-sortIcon></th>
+                                <th pSortableColumn="level" class="white-space-nowrap">Seviye <p-sortIcon field="level"></p-sortIcon></th>
+                                <th pSortableColumn="price" class="white-space-nowrap text-right">Fiyat <p-sortIcon field="price"></p-sortIcon></th>
 
                                 <th style="width:10%">Güncelle</th>
                                 <th style="width:10%">Sil</th>
-
                             </tr>
                         </ng-template>
-                        <ng-template pTemplate="body" let-lessons>
+                        <ng-template pTemplate="body" let-lesson>
                             <tr>
-<!--                                <td>{{ amaclar.id }}</td>-->
-                                <td>{{ lessons.name }}</td>
-                                <!-- <td>{{ lessons.ekleyen }}</td> -->
+                                <td class="font-bold text-800">{{ lesson.name }}</td>
+                                <td>{{ lesson.branchName || '-' }}</td>
                                 <td>
-                                    <button pButton class="p-button-warning w-auto" (click)="guncelleDialog(lessons)">
+                                    <span *ngIf="lesson.level !== null && lesson.level !== undefined">
+                                        {{ levelList[lesson.level]?.label }}
+                                    </span>
+                                    <span *ngIf="lesson.level === null || lesson.level === undefined">-</span>
+                                </td>
+                                <td class="text-right font-semibold">{{ lesson.price | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+
+                                <td>
+                                    <button pButton class="p-button-warning w-auto" (click)="guncelleDialog(lesson)">
                                         Güncelle
                                     </button>
                                 </td>
                                 <td>
-                                    <button pButton class="p-button-danger w-auto" (click)="sil(lessons.id)">
+                                    <button pButton class="p-button-danger w-auto" (click)="sil(lesson.id)">
                                         Sil
                                     </button>
                                 </td>
@@ -57,7 +106,7 @@
                         </ng-template>
                         <ng-template pTemplate="summary">
                             <div class="flex align-items-center justify-content-between">
-                                Toplamda {{lessonList ? lessonList.length : 0 }} tane ders var.
+                                Toplamda {{lessonList ? lessonList.length : 0 }} ders tanımlıdır.
                             </div>
                         </ng-template>
                     </p-table>
@@ -66,28 +115,56 @@
         </div>
     </div>
 </div>
-<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '60rem'}" [modal]="true" header="Amaç Güncelle">
 
+<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '50rem'}" [modal]="true" header="Ders Güncelle">
     <div class="col-12 md:col-12">
         <form #lessonUpdateForm="ngForm">
             <div class="p-fluid p-formgrid grid">
-
-
-                <div class="field mb-1 col-12">
-                    <label for="cloneAciklama" class="font-medium text-900">Açıklama</label>
-                    <input id="cloneAciklama" name="cloneAciklama" type="text" pInputText [(ngModel)]="lessonUpdateModel.name" required>
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneName" class="font-medium text-900">Dersin Adı *</label>
+                    <input id="cloneName" name="cloneName" type="text" pInputText [(ngModel)]="lessonUpdateModel.name" required>
                 </div>
-                <div class="field mb-4 col-12  flex justify-content-end flex-wrap">
+
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneBranchId" class="font-medium text-900">Şube *</label>
+                    <p-dropdown 
+                        id="cloneBranchId" 
+                        name="cloneBranchId" 
+                        [options]="branchList" 
+                        optionLabel="name" 
+                        [(ngModel)]="lessonUpdateModel.branchId" 
+                        optionValue="id"
+                        placeholder="Şube Seçiniz"
+                        [showClear]="true"
+                        required>
+                    </p-dropdown>
+                </div>
+
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneLevel" class="font-medium text-900">Dil Seviyesi</label>
+                    <p-dropdown 
+                        id="cloneLevel" 
+                        name="cloneLevel" 
+                        [options]="levelList" 
+                        optionLabel="label" 
+                        [(ngModel)]="lessonUpdateModel.level" 
+                        optionValue="value"
+                        placeholder="Seviye Seçiniz"
+                        [showClear]="true">
+                    </p-dropdown>
+                </div>
+
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="clonePrice" class="font-medium text-900">Fiyat *</label>
+                    <input id="clonePrice" name="clonePrice" type="number" pInputText [(ngModel)]="lessonUpdateModel.price" required>
+                </div>
+
+
+
+                <div class="field mb-4 col-12 flex justify-content-end flex-wrap">
                     <button pButton pRipple label="Kaydet" class="w-auto mt-3" (click)="guncelle()" [disabled]="lessonUpdateForm.invalid"></button>
                 </div>
-
-
-
-
-
             </div>
         </form>
     </div>
-
-
 </p-dialog>

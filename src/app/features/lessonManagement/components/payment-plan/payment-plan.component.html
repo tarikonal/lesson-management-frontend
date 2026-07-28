@@ -1,0 +1,318 @@
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Taksit ve Ödeme Planları</span>
+            <span class="text-600 text-sm">Öğrenci sözleşmelerine göre taksit dağılımlarını planlayın ve tahsilat durumlarını izleyin.</span>
+        </div>
+        <i class="pi pi-credit-card text-primary text-3xl opacity-80"></i>
+    </div>
+
+    <!-- Kayıt Listesi ve Plan Durumları -->
+    <p-table responsiveLayout="scroll" #dt [value]="enrollmentList" [rows]="10" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+        <ng-template pTemplate="header">
+            <tr>
+                <th pSortableColumn="contractNumber">Sözleşme No <p-sortIcon field="contractNumber"></p-sortIcon></th>
+                <th pSortableColumn="studentName">Öğrenci <p-sortIcon field="studentName"></p-sortIcon></th>
+                <th pSortableColumn="lessonName">Ders/Kurs <p-sortIcon field="lessonName"></p-sortIcon></th>
+                <th class="text-right">Sözleşme Tutarı</th>
+                <th class="text-center">Ödeme Planı</th>
+                <th style="width: 25%" class="text-center">İşlemler</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-enrollment>
+            <tr>
+                <td class="font-semibold text-primary">{{ enrollment.contractNumber }}</td>
+                <td class="font-bold text-900">{{ enrollment.studentName }}</td>
+                <td>{{ enrollment.lessonName }}</td>
+                <td class="text-right font-semibold text-900">{{ enrollment.netAmount | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                <td class="text-center">
+                    <span class="badge font-semibold text-xs border-round px-2 py-1" 
+                          [ngClass]="enrollment.hasPaymentPlan ? 'bg-green-50 text-green-700' : 'bg-orange-50 text-orange-700'">
+                        {{ enrollment.hasPaymentPlan ? 'Oluşturuldu' : 'Plan Bekliyor' }}
+                    </span>
+                </td>
+                <td class="text-center">
+                    <div class="flex justify-content-center gap-2">
+                        <button *ngIf="!enrollment.hasPaymentPlan" pButton pRipple label="Plan Oluştur" icon="pi pi-calendar-plus" class="p-button-success p-button-sm border-round-md" (click)="openCreatePlan(enrollment)"></button>
+                        <button *ngIf="enrollment.hasPaymentPlan" pButton pRipple label="Taksitleri Gör / Ödeme Al" icon="pi pi-sliders-h" class="p-button-primary p-button-sm border-round-md" (click)="viewPlanDetails(enrollment)"></button>
+                        <button *ngIf="enrollment.hasPaymentPlan" pButton pRipple icon="pi pi-print" class="p-button-secondary p-button-outlined p-button-sm border-round-md" (click)="printPaymentPlan(enrollment)" pTooltip="Yazdır" tooltipPosition="top"></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="6" class="text-center p-4 text-500">Sözleşmeli öğrenci kaydı bulunmamaktadır.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<!-- Plan Oluşturma Dialog'u -->
+<p-dialog [(visible)]="showCreatePlanDialog" [style]="{width: '55rem'}" [modal]="true" header="Taksit Planı Tanımla" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <div class="pt-3" *ngIf="selectedEnrollment">
+            <!-- Kayıt Bilgileri Özeti -->
+            <div class="grid grid-nogutter surface-50 border-1 border-100 border-round-md p-3 mb-4">
+                <div class="col-12 md:col-6 mb-2 md:mb-0">
+                    <span class="text-500 text-xs block">Öğrenci:</span>
+                    <span class="text-900 font-bold text-lg">{{ selectedEnrollment.studentName }}</span>
+                </div>
+                <div class="col-12 md:col-3 mb-2 md:mb-0">
+                    <span class="text-500 text-xs block">Sözleşme Tutarı:</span>
+                    <span class="text-900 font-bold text-lg text-primary">{{ selectedEnrollment.netAmount | currency:'TRY':'symbol-narrow':'1.2-2' }}</span>
+                </div>
+                <div class="col-12 md:col-3">
+                    <span class="text-500 text-xs block">Sözleşme No:</span>
+                    <span class="text-900 font-bold text-lg">{{ selectedEnrollment.contractNumber }}</span>
+                </div>
+            </div>
+
+            <!-- Plan Modu Seçimi -->
+            <div class="flex gap-4 mb-4 justify-content-center">
+                <div class="flex align-items-center gap-2">
+                    <input type="radio" id="modeEqual" name="planMode" [(ngModel)]="planMode" value="equal" (change)="calculatePreview()" class="cursor-pointer">
+                    <label for="modeEqual" class="font-bold text-900 cursor-pointer">Eşit Taksitlere Böl</label>
+                </div>
+                <div class="flex align-items-center gap-2">
+                    <input type="radio" id="modeCustom" name="planMode" [(ngModel)]="planMode" value="custom" class="cursor-pointer">
+                    <label for="modeCustom" class="font-bold text-900 cursor-pointer">Serbest (Özel Plan)</label>
+                </div>
+            </div>
+
+            <!-- Mod 1: Eşit Taksitler Ayarı -->
+            <div *ngIf="planMode === 'equal'" class="grid">
+                <div class="field col-12 md:col-4 mb-3">
+                    <label for="startDate" class="font-medium text-800">Plan Başlangıç / İlk Vade *</label>
+                    <p-calendar id="startDate" name="startDate" [(ngModel)]="planStartDate" dateFormat="dd.mm.yy" [showIcon]="true" (onSelect)="calculatePreview()" styleClass="border-round-md"></p-calendar>
+                </div>
+
+                <div class="field col-12 md:col-4 mb-3">
+                    <label for="instCount" class="font-medium text-800">Taksit Sayısı (Peşinat Dahil) *</label>
+                    <p-dropdown id="instCount" [options]="[1,2,3,4,5,6,7,8,9,10,11,12]" [(ngModel)]="installmentCount" (onChange)="calculatePreview()" styleClass="border-round-md"></p-dropdown>
+                </div>
+
+                <div class="field col-12 md:col-4 mb-4">
+                    <label for="downPayment" class="font-medium text-800">Peşinat Tutarı (İlk Taksit Olur)</label>
+                    <input id="downPayment" type="number" pInputText [(ngModel)]="downPaymentAmount" (input)="calculatePreview()" placeholder="0.00" class="border-round-md">
+                </div>
+
+                <!-- Eşit Taksit Canlı Önizleme -->
+                <div class="col-12">
+                    <span class="text-900 font-bold block mb-2 text-md">Taksit Dağılımı Önizlemesi</span>
+                    <p-table [value]="previewInstallments" styleClass="p-datatable-sm p-datatable-striped shadow-1 border-round-md overflow-hidden">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th style="width: 15%">Taksit No</th>
+                                <th>Vade Tarihi</th>
+                                <th class="text-right">Tutar</th>
+                                <th style="width: 25%">Açıklama</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-item>
+                            <tr>
+                                <td class="font-bold text-center text-700">{{ item.installmentNumber }}</td>
+                                <td>{{ item.dueDate | date:'dd.MM.yyyy' }}</td>
+                                <td class="text-right font-semibold text-900">{{ item.amount | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                                <td>
+                                    <span *ngIf="item.installmentNumber === 1 && downPaymentAmount > 0" class="badge bg-blue-50 text-blue-700 text-xs font-semibold px-2 py-1 border-round">Peşinat</span>
+                                    <span *ngIf="!(item.installmentNumber === 1 && downPaymentAmount > 0)" class="text-500 text-xs">Taksit</span>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </div>
+
+            <!-- Mod 2: Serbest/Özel Plan Formu -->
+            <div *ngIf="planMode === 'custom'">
+                <div class="flex justify-content-between align-items-center mb-3">
+                    <span class="text-900 font-bold text-md">Serbest Taksit Planlama</span>
+                    <button pButton pRipple label="Taksit Ekle" icon="pi pi-plus" class="p-button-outlined p-button-sm w-auto border-round-md" (click)="addCustomRow()"></button>
+                </div>
+
+                <div class="grid grid-nogutter font-bold text-700 border-bottom-1 border-200 pb-2 mb-2">
+                    <div class="col-1 text-center">No</div>
+                    <div class="col-5 pl-2">Vade Tarihi</div>
+                    <div class="col-5 pr-2 text-right">Tutar (TL)</div>
+                    <div class="col-1 text-center">Kaldır</div>
+                </div>
+
+                <div *ngFor="let item of customInstallments; let i = index" class="grid grid-nogutter align-items-center mb-2">
+                    <div class="col-1 text-center font-bold text-700">{{ i + 1 }}</div>
+                    <div class="col-5 pl-2">
+                        <p-calendar name="customDate_{{i}}" [(ngModel)]="item.dueDate" dateFormat="dd.mm.yy" [showIcon]="true" styleClass="p-inputtext-sm border-round-md"></p-calendar>
+                    </div>
+                    <div class="col-5 pr-2 text-right">
+                        <input name="customAmount_{{i}}" type="number" pInputText [(ngModel)]="item.amount" placeholder="0.00" class="p-inputtext-sm border-round-md text-right font-bold text-900">
+                    </div>
+                    <div class="col-1 text-center">
+                        <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removeCustomRow(i)" [disabled]="customInstallments.length <= 1"></button>
+                    </div>
+                </div>
+
+                <!-- Custom Plan Toplam Kontrolü -->
+                <div class="flex justify-content-between align-items-center mt-3 pt-3 border-top-1 surface-border">
+                    <span class="text-700 font-medium">Toplam Planlanan:</span>
+                    <div class="text-right">
+                        <span class="text-xl font-bold" [ngClass]="selectedEnrollment && Math.abs(getCustomTotal() - (selectedEnrollment.netAmount || 0)) <= 0.05 ? 'text-green-600' : 'text-red-600'">
+                            {{ getCustomTotal() | currency:'TRY':'symbol-narrow':'1.2-2' }}
+                        </span>
+                        <span class="text-xs text-500 block">Sözleşme Net: {{ selectedEnrollment?.netAmount | currency:'TRY':'':'1.2-2' }} TL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showCreatePlanDialog = false"></button>
+        <button pButton pRipple label="Planı Kaydet ve Dağıt" icon="pi pi-check" class="p-button-primary border-round-md font-bold" (click)="savePlan()"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- Taksitleri Gör / Ödeme Al Dialog'u -->
+<p-dialog [(visible)]="showPlanDetailsDialog" [style]="{width: '60rem'}" [modal]="true" header="Taksit Dağılımı ve Tahsilat Durumu" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <div class="pt-3" *ngIf="selectedPlan && selectedEnrollment">
+            <!-- Genel İlerleme ve Bilgiler -->
+            <div class="grid mb-4">
+                <div class="col-12 md:col-4">
+                    <div class="p-3 border-round-md bg-green-50 border-1 border-green-100 flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-green-700 text-xs block font-semibold mb-1">Toplam Tahsil Edilen</span>
+                            <span class="text-green-900 font-bold text-xl">{{ getPlanTotalPaid(selectedPlan) | currency:'TRY':'symbol-narrow':'1.2-2' }}</span>
+                        </div>
+                        <i class="pi pi-check-circle text-green-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="col-12 md:col-4">
+                    <div class="p-3 border-round-md bg-orange-50 border-1 border-orange-100 flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-orange-700 text-xs block font-semibold mb-1">Kalan Alacak Tutarı</span>
+                            <span class="text-orange-900 font-bold text-xl">{{ getPlanTotalRemaining(selectedPlan) | currency:'TRY':'symbol-narrow':'1.2-2' }}</span>
+                        </div>
+                        <i class="pi pi-clock text-orange-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="col-12 md:col-4">
+                    <div class="p-3 border-round-md bg-blue-50 border-1 border-blue-100">
+                        <span class="text-blue-700 text-xs block font-semibold mb-1">Tahsilat Oranı</span>
+                        <div class="flex align-items-center gap-2">
+                            <span class="text-blue-900 font-bold text-xl">{{ getPlanProgress(selectedPlan) }}%</span>
+                            <div class="w-full bg-blue-200 border-round overflow-hidden" style="height: 8px;">
+                                <div class="bg-blue-600 border-round" [style.width.%]="getPlanProgress(selectedPlan)" style="height: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Taksitler Tablosu -->
+            <span class="text-900 font-bold block mb-3 text-md">Taksit Plan Tablosu</span>
+            <p-table [value]="selectedPlan.installments || []" styleClass="p-datatable-sm p-datatable-striped shadow-1 border-round-md overflow-hidden">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 10%">No</th>
+                        <th>Vade Tarihi</th>
+                        <th class="text-right">Tutar</th>
+                        <th class="text-right">Ödenen</th>
+                        <th class="text-right">Kalan</th>
+                        <th class="text-center">Ödeme Tarihi</th>
+                        <th class="text-center">Durum</th>
+                        <th style="width: 15%" class="text-center">Ödeme Al</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-inst>
+                    <tr>
+                        <td class="font-bold text-center text-700">{{ inst.installmentNumber }}</td>
+                        <td>{{ inst.dueDate | date:'dd.MM.yyyy' }}</td>
+                        <td class="text-right font-semibold text-900">{{ inst.amount | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                        <td class="text-right text-green-700 font-medium">{{ inst.paidAmount | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                        <td class="text-right font-bold" [ngClass]="(inst.amount - inst.paidAmount) > 0 ? 'text-900' : 'text-500'">
+                            {{ (inst.amount - inst.paidAmount) | currency:'TRY':'symbol-narrow':'1.2-2' }}
+                        </td>
+                        <td class="text-center text-600 text-sm">{{ (inst.paidDate | date:'dd.MM.yyyy') || '-' }}</td>
+                        <td class="text-center">
+                            <span class="badge border-1 border-round px-2 py-1 text-xs font-semibold" [ngClass]="getStatusStyle(inst.status)">
+                                {{ getStatusLabel(inst.status) }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <button pButton pRipple icon="pi pi-wallet" class="p-button-rounded p-button-success p-button-sm p-button-text" 
+                                    (click)="openRecordPayment(inst)" [disabled]="inst.status === 2" pTooltip="Tahsil Et" tooltipPosition="top"></button>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Planı Sil / Yeniden Yapılandır" icon="pi pi-trash" class="p-button-text p-button-danger border-round-md mr-auto font-bold" (click)="cancelPlan(selectedPlan?.id)"></button>
+        <button pButton pRipple label="Yazdır" icon="pi pi-print" class="p-button-outlined p-button-secondary border-round-md font-bold" (click)="printPaymentPlanFromDialog()"></button>
+        <button pButton pRipple label="Kapat" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showPlanDetailsDialog = false"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- Ödeme Kaydetme Dialog'u -->
+<p-dialog [(visible)]="showRecordPaymentDialog" [style]="{width: '35rem'}" [modal]="true" header="Tahsilat Girişi / Ödeme Al" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <div class="pt-3" *ngIf="selectedInstallment && selectedEnrollment">
+            <!-- Taksit Bilgi Özeti -->
+            <div class="surface-50 p-3 border-round-md mb-4 border-1 border-100 flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-600 text-xs block">Kayıt: {{ selectedEnrollment.studentName }}</span>
+                    <span class="text-800 font-bold block mb-1">Taksit Sırası: {{ selectedInstallment.installmentNumber }}</span>
+                    <span class="text-500 text-xs">Vade Tarihi: {{ selectedInstallment.dueDate | date:'dd.MM.yyyy' }}</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-500 text-xs block">Taksit Tutarı / Kalan:</span>
+                    <span class="text-900 font-bold text-xl text-primary">{{ (selectedInstallment.amount! - selectedInstallment.paidAmount!) | currency:'TRY':'symbol-narrow':'1.2-2' }}</span>
+                </div>
+            </div>
+
+            <!-- Ödeme Giriş Formu -->
+            <form #recordPaymentForm="ngForm">
+                <div class="grid formgrid">
+                    <div class="field col-12 mb-3">
+                        <label for="payAmount" class="font-medium text-800">Tahsil Edilen Tutar (TL) *</label>
+                        <input id="payAmount" name="payAmount" type="number" pInputText [(ngModel)]="paymentAmount" required class="border-round-md font-bold text-900">
+                    </div>
+
+                    <div class="field col-12 mb-3">
+                        <label for="payParent" class="font-medium text-800">Ödemeyi Yapan Veli *</label>
+                        <p-dropdown 
+                            id="payParent" 
+                            name="payParent" 
+                            [options]="studentParents.length > 0 ? studentParents : parentList" 
+                            optionLabel="name" 
+                            [(ngModel)]="selectedParentId" 
+                            optionValue="id"
+                            placeholder="Ödemeyi yapan veliyi seçin" 
+                            [filter]="true"
+                            filterBy="name"
+                            required
+                            styleClass="border-round-md">
+                        </p-dropdown>
+                        <small *ngIf="studentParents.length === 0" class="text-orange-600 block mt-1">
+                            <i class="pi pi-exclamation-triangle text-xs mr-1"></i> Bu öğrenciye atanmış veli bulunamadı. Genel listeden seçim yapabilirsiniz.
+                        </small>
+                    </div>
+
+                    <div class="field col-12 mb-3">
+                        <label for="payMethod" class="font-medium text-800">Ödeme Yöntemi</label>
+                        <p-dropdown id="payMethod" name="payMethod" [options]="paymentMethods" [(ngModel)]="paymentMethod" optionValue="value" optionLabel="label" styleClass="border-round-md"></p-dropdown>
+                    </div>
+
+                    <div class="field col-12 mb-4">
+                        <label for="payRef" class="font-medium text-800">İşlem / Makbuz Referansı</label>
+                        <input id="payRef" name="payRef" type="text" pInputText [(ngModel)]="paymentReference" placeholder="Örn: Havale dekont no, POS onay no" class="border-round-md">
+                    </div>
+                </div>
+            </form>
+        </div>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showRecordPaymentDialog = false"></button>
+        <button pButton pRipple label="Ödemeyi Kaydet" icon="pi pi-check" class="p-button-success border-round-md font-bold" (click)="recordPayment()" [disabled]="!selectedParentId || paymentAmount <= 0"></button>
+    </ng-template>
+</p-dialog>

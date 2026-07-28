@@ -1,0 +1,127 @@
+<div class="card shadow-3 border-round-xl p-4 bg-white">
+    <!-- Portal Üst Başlık -->
+    <div class="flex flex-column md:flex-row align-items-start md:align-items-center justify-content-between mb-4 border-bottom-1 surface-border pb-3">
+        <div class="flex align-items-center gap-3">
+            <div class="bg-blue-100 p-2 border-round-md">
+                <i class="pi pi-home text-primary text-3xl"></i>
+            </div>
+            <div>
+                <span class="text-900 text-2xl font-bold block mb-1">İngiliz Kültür Dil Okulları</span>
+                <span class="text-600 text-sm font-medium">Veli Bilgilendirme ve Online Ödeme Portalı</span>
+            </div>
+        </div>
+        <div class="text-right mt-3 md:mt-0 bg-blue-50 border-1 border-blue-100 border-round-lg p-2 px-3">
+            <span class="text-700 text-xs block">Hoş geldiniz,</span>
+            <span class="text-primary font-bold text-lg">{{ parentName }}</span>
+        </div>
+    </div>
+
+    <!-- Finansal Özet Kartları -->
+    <div class="grid mb-4" *ngIf="!loading">
+        <div class="col-12 md:col-6">
+            <div class="p-4 border-round-xl bg-green-50 border-1 border-green-100 flex align-items-center justify-content-between shadow-sm">
+                <div>
+                    <span class="text-green-700 text-sm block font-semibold mb-1">Toplam Yapılan Ödemeleriniz</span>
+                    <span class="text-green-900 font-bold text-3xl">{{ totalPaid | currency:'TRY':'symbol-narrow':'1.2-2' }}</span>
+                </div>
+                <i class="pi pi-check-circle text-green-600 text-4xl opacity-80"></i>
+            </div>
+        </div>
+        <div class="col-12 md:col-6">
+            <div class="p-4 border-round-xl bg-orange-50 border-1 border-orange-100 flex align-items-center justify-content-between shadow-sm">
+                <div>
+                    <span class="text-orange-700 text-sm block font-semibold mb-1">Gelecek/Bekleyen Taksit Borçlarınız</span>
+                    <span class="text-orange-900 font-bold text-3xl">{{ totalOutstanding | currency:'TRY':'symbol-narrow':'1.2-2' }}</span>
+                </div>
+                <button pButton pRipple label="Şimdi Öde" icon="pi pi-credit-card" class="p-button-warning border-round-md font-bold px-4 py-2" (click)="goToPayment()" [disabled]="totalOutstanding <= 0"></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <!-- Sol Kolon: Çocuklarım & Bekleyen Taksitler -->
+        <div class="col-12 lg:col-7">
+            <!-- Çocuklarım Kartı -->
+            <div class="p-3 border-1 border-100 border-round-xl mb-4 bg-gray-50">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2 flex align-items-center gap-2">
+                    <i class="pi pi-users text-primary"></i> Kayıtlı Öğrencilerim (Çocuklarım)
+                </span>
+                <div class="grid">
+                    <div *ngFor="let child of children" class="col-12 md:col-6">
+                        <div class="bg-white p-3 border-round-lg border-1 border-200 flex flex-column gap-2 shadow-sm">
+                            <span class="text-800 font-bold text-lg block">{{ child.studentName }}</span>
+                            <div class="flex justify-content-between text-xs text-600 border-top-1 surface-border pt-2 mt-1">
+                                <span>İlişki: <strong>{{ getRelationshipLabel(child.relationshipType) }}</strong></span>
+                                <span class="text-green-600 font-semibold" *ngIf="child.isFinancialResponsible">Finansal Sorumlu</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="children.length === 0" class="text-500 italic p-3 text-center">Bağlantılı öğrenci kaydı bulunamadı.</div>
+            </div>
+
+            <!-- Bekleyen Taksitler -->
+            <div class="p-3 border-1 border-100 border-round-xl bg-white shadow-sm">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2 flex align-items-center justify-content-between">
+                    <span class="flex align-items-center gap-2"><i class="pi pi-clock text-orange-500"></i> Bekleyen Taksit Dağılımı</span>
+                    <button pButton pRipple label="Ödeme Sayfası" icon="pi pi-angle-right" class="p-button-text p-button-sm w-auto" (click)="goToPayment()" [disabled]="totalOutstanding <= 0"></button>
+                </span>
+                <p-table [value]="installments" styleClass="p-datatable-sm p-datatable-striped" [loading]="loading">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>Öğrenci</th>
+                            <th>Kurs</th>
+                            <th class="text-center">Vade Tarihi</th>
+                            <th class="text-right">Kalan Borç</th>
+                            <th class="text-center">Durum</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-inst>
+                        <tr [ngClass]="inst.status === 4 ? 'bg-red-50' : ''">
+                            <td class="font-bold text-800">{{ inst.studentName }}</td>
+                            <td>{{ inst.lessonName }}</td>
+                            <td class="text-center" [ngClass]="inst.status === 4 ? 'text-red-700 font-bold' : ''">{{ inst.dueDate | date:'dd.MM.yyyy' }}</td>
+                            <td class="text-right font-bold" [ngClass]="inst.status === 4 ? 'text-red-600' : 'text-800'">
+                                {{ (inst.amount - inst.paidAmount) | currency:'TRY':'symbol-narrow':'1.2-2' }}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge border-1 border-round px-2 py-1 text-xs font-semibold" [ngClass]="getInstallmentStatusColor(inst.status)">
+                                    {{ getInstallmentStatusLabel(inst.status) }}
+                                </span>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="5" class="text-center p-3 text-500">Gelecek borç veya bekleyen taksitiniz bulunmamaktadır.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+
+        <!-- Sağ Kolon: Ödeme Geçmişi -->
+        <div class="col-12 lg:col-5">
+            <div class="p-3 border-1 border-100 border-round-xl bg-gray-50 h-full">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2 flex align-items-center gap-2">
+                    <i class="pi pi-history text-primary"></i> Ödeme / Tahsilat Geçmişiniz
+                </span>
+                <div class="flex flex-column gap-2 overflow-y-auto" style="max-height: 500px;">
+                    <div *ngFor="let pay of payments" class="bg-white p-3 border-round-lg border-1 border-200 shadow-sm flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-900 font-bold block mb-1">{{ pay.studentName }}</span>
+                            <span class="text-500 text-xs block">{{ pay.lessonName }}</span>
+                            <span class="text-400 text-xs block">{{ pay.paymentDate | date:'dd.MM.yyyy HH:mm' }}</span>
+                            <span class="text-xs bg-blue-50 text-blue-700 px-2 py-1 border-round w-fit mt-2 block font-semibold">{{ getPaymentMethodLabel(pay.paymentMethod) }}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-green-700 font-bold text-xl block">+{{ pay.amount | currency:'TRY':'symbol-narrow':'1.2-2' }}</span>
+                            <span class="text-500 text-xs block" *ngIf="pay.transactionReference">Ref: {{ pay.transactionReference }}</span>
+                        </div>
+                    </div>
+                    <div *ngIf="payments.length === 0" class="text-500 italic p-3 text-center">Ödeme geçmişiniz bulunmamaktadır.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -18,7 +18,7 @@ export class AppComponent implements OnInit {
         this.layoutService.config = {
             ripple: true, // toggles ripple on and off filled , outlined
             inputStyle: 'outlined', // default style for input elements
-            menuMode: 'slim-plus', // layout mode of the menu, valid values are "static", "overlay", "slim", "horizontal", "drawer" and "reveal"
+            menuMode: 'static', // layout mode of the menu, valid values are "static", "overlay", "slim", "horizontal", "drawer" and "reveal"
             colorScheme: 'light', // color scheme of the template, valid values are "light" and "dark"
             componentTheme: 'teal', // default component theme for PrimeNG
             scale: 15, // size of the body font size to scale the whole application

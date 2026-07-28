@@ -43,13 +43,25 @@ export class Login2Component  {
 				const accessToken = data.token;
 				const currentUser = data.username;
 				const accessTokenExpiredDate = data.expiration;
-				//console.log('Login Data = '+JSON.stringify(data));
 
 				localStorage.setItem('accessToken', accessToken);
 				localStorage.setItem('currentUser', currentUser);
 				localStorage.setItem('accessTokenExpiredDate',accessTokenExpiredDate);
 				
-				this.router.navigate(['/dashboard']);
+				try {
+					const payload = JSON.parse(atob(accessToken.split('.')[1]));
+					const role = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || payload['role'];
+					localStorage.setItem('userRole', role);
+					
+					if (role === 'Parent') {
+						this.router.navigate(['/lessonManagement/parent-portal/dashboard']);
+					} else {
+						this.router.navigate(['/dashboard']);
+					}
+				} catch (e) {
+					console.error('Token parsing error', e);
+					this.router.navigate(['/dashboard']);
+				}
 				// window.location.href =
 				// 'http://localhost:4200/#';
                 // console.log(JSON.stringify(this.authData));

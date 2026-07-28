@@ -1,0 +1,109 @@
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Ödeme Gecikme Analizi</span>
+            <span class="text-600 text-sm">Velilerin ödemesi gecikmiş taksit tutarlarını kaç gündür geciktirdiklerine göre dilimler halinde görün ve takip edin.</span>
+        </div>
+        <i class="pi pi-chart-bar text-primary text-3xl opacity-80"></i>
+    </div>
+
+    <!-- Özet Kovaları -->
+    <div class="grid mb-4" *ngIf="reportData.length > 0">
+        <div class="col-12 md:col-3">
+            <div class="p-3 border-round-md bg-blue-50 border-1 border-blue-100">
+                <span class="text-blue-700 text-xs block font-semibold mb-1">Vadesi Gelmemiş (Güncel)</span>
+                <span class="text-blue-900 font-bold text-xl">{{ totalCurrent | currency:'TRY':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+        </div>
+        <div class="col-12 md:col-3">
+            <div class="p-3 border-round-md bg-yellow-50 border-1 border-yellow-100">
+                <span class="text-yellow-700 text-xs block font-semibold mb-1">1 - 60 Gün Gecikme</span>
+                <span class="text-yellow-900 font-bold text-xl">{{ (total1_30 + total31_60) | currency:'TRY':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+        </div>
+        <div class="col-12 md:col-3">
+            <div class="p-3 border-round-md bg-orange-50 border-1 border-orange-100">
+                <span class="text-orange-700 text-xs block font-semibold mb-1">61 - 90 Gün Gecikme</span>
+                <span class="text-orange-900 font-bold text-xl">{{ total61_90 | currency:'TRY':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+        </div>
+        <div class="col-12 md:col-3">
+            <div class="p-3 border-round-md bg-red-50 border-1 border-red-100 flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-red-700 text-xs block font-semibold mb-1">90+ Gün Gecikme (Riskli)</span>
+                    <span class="text-red-900 font-bold text-xl">{{ total90Plus | currency:'TRY':'symbol-narrow':'1.0-0' }}</span>
+                </div>
+                <i class="pi pi-exclamation-triangle text-red-500 text-2xl animate-pulse"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gecikmiş Alacaklar Tablosu -->
+    <p-table [value]="reportData" [loading]="loading" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+            <tr>
+                <th style="width: 25%">Veli Adı</th>
+                <th class="text-right">Güncel (Vadesiz)</th>
+                <th class="text-right bg-yellow-50 text-yellow-800">1 - 30 Gün</th>
+                <th class="text-right bg-orange-50 text-orange-800">31 - 60 Gün</th>
+                <th class="text-right bg-orange-100 text-orange-900">61 - 90 Gün</th>
+                <th class="text-right bg-red-50 text-red-800">90+ Gün</th>
+                <th class="text-right text-red-600 font-bold">Toplam Geciken</th>
+                <th class="text-right text-primary font-bold">Toplam Alacak</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+            <tr>
+                <td class="font-bold text-800">{{ row.parentName }}</td>
+                <td class="text-right">{{ (row.current | currency:'TRY':'symbol-narrow':'1.2-2') || '-' }}</td>
+                
+                <!-- 1-30 -->
+                <td class="text-right" [ngClass]="row.days1_30 > 0 ? 'bg-yellow-50 text-yellow-700 font-semibold' : 'text-500'">
+                    {{ row.days1_30 > 0 ? (row.days1_30 | currency:'TRY':'':'1.2-2') : '-' }}
+                </td>
+                
+                <!-- 31-60 -->
+                <td class="text-right" [ngClass]="row.days31_60 > 0 ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-500'">
+                    {{ row.days31_60 > 0 ? (row.days31_60 | currency:'TRY':'':'1.2-2') : '-' }}
+                </td>
+
+                <!-- 61-90 -->
+                <td class="text-right" [ngClass]="row.days61_90 > 0 ? 'bg-orange-100 text-orange-900 font-bold' : 'text-500'">
+                    {{ row.days61_90 > 0 ? (row.days61_90 | currency:'TRY':'':'1.2-2') : '-' }}
+                </td>
+
+                <!-- 90+ -->
+                <td class="text-right" [ngClass]="row.days90Plus > 0 ? 'bg-red-50 text-red-700 font-bold' : 'text-500'">
+                    {{ row.days90Plus > 0 ? (row.days90Plus | currency:'TRY':'':'1.2-2') : '-' }}
+                </td>
+
+                <!-- Toplam Geciken -->
+                <td class="text-right font-bold" [ngClass]="row.totalOverdue > 0 ? 'text-red-600 bg-red-50' : 'text-500'">
+                    {{ row.totalOverdue > 0 ? (row.totalOverdue | currency:'TRY':'symbol-narrow':'1.2-2') : '-' }}
+                </td>
+
+                <!-- Toplam Alacak -->
+                <td class="text-right font-bold text-primary bg-blue-50">
+                    {{ row.totalOutstanding | currency:'TRY':'symbol-narrow':'1.2-2' }}
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="footer">
+            <tr class="font-bold bg-gray-100 surface-border">
+                <td class="text-800">GENEL TOPLAM</td>
+                <td class="text-right">{{ totalCurrent | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                <td class="text-right bg-yellow-100 text-yellow-800">{{ total1_30 | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                <td class="text-right bg-orange-100 text-orange-800">{{ total31_60 | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                <td class="text-right bg-orange-200 text-orange-900">{{ total61_90 | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                <td class="text-right bg-red-100 text-red-800">{{ total90Plus | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                <td class="text-right text-red-600 bg-red-50">{{ totalOverdue | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                <td class="text-right text-primary bg-blue-100">{{ totalOutstanding | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="8" class="text-center p-4 text-500">Gecikmiş ödeme analizi için veri bulunmamaktadır.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

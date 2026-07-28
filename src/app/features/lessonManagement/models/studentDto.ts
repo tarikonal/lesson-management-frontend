@@ -8,19 +8,19 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-//import { Family } from './family';
-import { FamilyDto } from './familyDto';
-//import { Session } from './session';
-import { SessionDto } from './sessionDto';
-
-
 export class StudentDto { 
     id?: any;
     name?: string | null;
-    familyName?: string | null;
-    familyId?: string;
-    // family?: FamilyDto;
-    // sessions?: Array<SessionDto> | null;
+    parentId?: string | null;
+    parentName?: string | null;
+    tcKimlikNo?: string | null;
+    gender?: string | null;
+    branchId?: string | null;
+    branchName?: string | null;
+    level?: number | null;
+    classroomId?: string | null;
+    classroomName?: string | null;
+    studentNumber?: string | null;
     guncelleyenKullaniciId?: any | null;
     ekleyenKullaniciId?: any | null;
     eklemeTarihi?:any;

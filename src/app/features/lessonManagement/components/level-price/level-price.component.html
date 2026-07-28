@@ -1,0 +1,109 @@
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Kur Ücret Tanımları</span>
+            <span class="text-600 text-sm">Dil seviyelerine (Starter, A1, A2, vb.) göre kayıt ücretlerini tanımlayın ve yönetin.</span>
+        </div>
+        <i class="pi pi-money-bill text-primary text-3xl opacity-80"></i>
+    </div>
+
+    <div class="grid">
+        <!-- Sol Taraf: Veri Giriş Arayüzü -->
+        <div class="col-12 lg:col-4">
+            <div class="p-3 border-1 border-100 border-round-lg bg-gray-50">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2">Yeni Kur Ücreti Tanımla</span>
+                <form #levelPriceSaveForm="ngForm">
+                    <div class="grid formgrid p-fluid">
+                        <div class="field mb-3 col-12">
+                            <label for="levelSelect" class="font-medium text-800">Dil Seviyesi *</label>
+                            <p-dropdown 
+                                id="levelSelect" 
+                                name="levelSelect" 
+                                [options]="levelList" 
+                                optionLabel="label" 
+                                [(ngModel)]="levelPriceSaveModel.level" 
+                                optionValue="value"
+                                placeholder="Seviye Seçiniz"
+                                [showClear]="true"
+                                required>
+                            </p-dropdown>
+                        </div>
+                        
+                        <div class="field mb-4 col-12">
+                            <label for="priceInput" class="font-medium text-800">Fiyat (TL) *</label>
+                            <input id="priceInput" name="priceInput" type="number" pInputText [(ngModel)]="levelPriceSaveModel.price" required min="0" placeholder="0.00" class="border-round-md">
+                        </div>
+
+                        <div class="field col-12 flex justify-content-end">
+                            <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Kur Ücretini Kaydet" icon="pi pi-plus" (click)="ekle()" class="w-full p-button-primary border-round-md py-2 font-bold" [disabled]="levelPriceSaveForm.form.invalid"></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="surface-50 border-round-md p-3 border-1 border-200 mt-4">
+                <span class="text-900 font-semibold block mb-2">Bilgilendirme</span>
+                <p class="m-0 p-0 text-600 line-height-3 text-sm">
+                    Ücretlendirme artık ders/kurs yerine seviyelere (kurlara) göre yapılmaktadır. Yeni bir öğrenci kaydı (Sözleşme) oluşturulduğunda seçilen dersin seviyesine ait ücret otomatik olarak brüt tutara yansıyacaktır.
+                </p>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf: Kur Ücretleri Listesi -->
+        <div class="col-12 lg:col-8">
+            <div class="p-table-container">
+                <p-table responsiveLayout="scroll" [value]="levelPrices" [rows]="10" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th style="width: 25%">Kur Kodu</th>
+                            <th style="width: 45%">Kur Seviye Adı</th>
+                            <th style="width: 20%" class="text-right">Kur Fiyatı</th>
+                            <th style="width: 10%" class="text-center">İşlemler</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-item>
+                        <tr>
+                            <td class="font-bold text-primary">#{{ item.level }}</td>
+                            <td class="font-semibold text-900">{{ item.levelName }}</td>
+                            <td class="text-right font-bold text-900">{{ item.price | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                            <td class="text-center">
+                                <div class="flex justify-content-center gap-2">
+                                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-warning p-button-sm" (click)="guncelleDialog(item)" pTooltip="Düzenle" tooltipPosition="top"></button>
+                                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm" (click)="sil(item.id)" pTooltip="Sil" tooltipPosition="top"></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="4" class="text-center p-4 text-500">Tanımlı kur ücreti bulunmamaktadır.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Güncelleme Dialog'u -->
+<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '30rem'}" [modal]="true" header="Kur Ücreti Güncelle" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <form #levelPriceForm="ngForm" class="pt-3">
+            <div class="grid formgrid">
+                <div class="field mb-3 col-12">
+                    <label class="font-medium text-800">Kur / Seviye</label>
+                    <input type="text" pInputText [value]="selectedLevelName" disabled class="border-round-md bg-gray-100">
+                </div>
+                
+                <div class="field mb-4 col-12">
+                    <label for="price" class="font-medium text-800">Fiyat (TL) *</label>
+                    <input id="price" name="price" type="number" pInputText [(ngModel)]="levelPriceUpdateModel.price" required min="0" placeholder="0.00" class="border-round-md">
+                </div>
+            </div>
+        </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showGuncelleDialog = false"></button>
+        <button pButton pRipple label="Kaydet" icon="pi pi-check" class="p-button-primary border-round-md font-bold" (click)="guncelle()" [disabled]="levelPriceUpdateModel.price === undefined || levelPriceUpdateModel.price === null || levelPriceUpdateModel.price < 0"></button>
+    </ng-template>
+</p-dialog>

@@ -45,9 +45,21 @@ export class AppMenuProfileComponent implements OnInit{
 
     private SetUserInfo() {
         if(sessionStorage["userInfo"]!=null){
-        var userInfoObject = JSON.parse(sessionStorage["userInfo"]);
-        this.fullName = userInfoObject.adSoyad;
-        this.userName = userInfoObject.kullaniciAdi;
+            var userInfoObject = JSON.parse(sessionStorage["userInfo"]);
+            this.fullName = userInfoObject.adSoyad;
+            this.userName = userInfoObject.kullaniciAdi;
+        } else {
+            const userStr = localStorage.getItem('currentUser');
+            if (userStr) {
+                try {
+                    const userObj = JSON.parse(userStr);
+                    this.userName = userObj.username || userObj.Username || userStr;
+                    this.fullName = userObj.username || userObj.Username || userStr;
+                } catch {
+                    this.userName = userStr;
+                    this.fullName = userStr;
+                }
+            }
         }
     }
 

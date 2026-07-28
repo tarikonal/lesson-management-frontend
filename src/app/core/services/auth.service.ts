@@ -55,7 +55,8 @@ export class AuthService implements OnDestroy {
                         'currentUser',
                         JSON.stringify(response)
                     );
-                    localStorage.setItem('token', response.token);
+                    localStorage.setItem('token', response.Token);
+                    localStorage.setItem('accessToken', response.Token);
                 }
                 return response;
             }),
@@ -71,6 +72,7 @@ export class AuthService implements OnDestroy {
     logout() {
         localStorage.removeItem('currentUser');
         localStorage.removeItem('token');
+        localStorage.removeItem('accessToken');
 
         // this.router.navigate(['/auth/login'], {
         //     queryParams: {},
@@ -79,12 +81,13 @@ export class AuthService implements OnDestroy {
 
     getUserByToken(): Observable<any> {
         const auth = this.getAuthFromSessionStorage();
-        if (!auth || !auth.token) {
+        if (!auth || !(auth.token || auth.Token)) {
             return of(undefined);
         }
 
         this.isLoadingSubject.next(true);
-        return this.authHttpService.getUserByToken(auth).pipe(
+        const token = auth.token || auth.Token;
+        return this.authHttpService.getUserByToken(token).pipe(
             map((user: any) => {
                 if (user) {
                     this.currentUserSubject.next(user);
@@ -100,12 +103,26 @@ export class AuthService implements OnDestroy {
     private getAuthFromSessionStorage(): any | undefined {
         try {
             const lsValue = localStorage.getItem('currentUser');
-            if (!lsValue) {
+            const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+            if (!lsValue || !token) {
                 return undefined;
             }
 
-            const authData = JSON.parse(lsValue);
-            return authData;
+            try {
+                const authData = JSON.parse(lsValue);
+                if (authData && (authData.token || authData.Token || authData.authToken)) {
+                    return authData;
+                }
+            } catch {
+                // If currentUser is a plain string, construct the object
+            }
+
+            return {
+                token: token,
+                Token: token,
+                username: lsValue,
+                Username: lsValue
+            };
         } catch (error) {
             console.error(error);
             return undefined;

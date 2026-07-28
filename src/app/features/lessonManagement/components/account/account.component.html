@@ -1,81 +1,114 @@
-<div class="card">
-    <span class="text-900 text-xl font-bold mb-4 block">Account</span>
-    <div class="grid">
-        <div class="col-12 lg:col-2">
-
-            <p class="m-0 p-0 text-600 line-height-3 mr-3">Yeni kullanıcı tanımlama ekranı</p>
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Kullanıcı Yönetimi</span>
+            <span class="text-600 text-sm">CRM sistemindeki kullanıcı hesaplarını ve yetkilerini tanımlayın.</span>
         </div>
-        <div class="col-12 lg:col-10">
+        <i class="pi pi-users text-primary text-3xl opacity-80"></i>
+    </div>
 
-            <form #accountSaveForm="ngForm">
-                <div class="grid formgrid p-fluid">
-                    <div class="field mb-1 col-12">
-                        <label for="email" class="font-medium text-900">Email</label>
-                        <input id="email" name="email" type="text" pInputText [(ngModel)]="amacSaveModel.email" required>
+    <div class="grid">
+        <!-- Ekleme Formu -->
+        <div class="col-12 lg:col-4">
+            <div class="p-3 border-1 border-100 border-round-lg bg-gray-50">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2">Yeni Kullanıcı Ekle</span>
+                <form #accountSaveForm="ngForm">
+                    <div class="grid formgrid p-fluid">
+                        <div class="field mb-3 col-12">
+                            <label for="username" class="font-medium text-800">Kullanıcı Adı *</label>
+                            <input id="username" name="username" type="text" pInputText [(ngModel)]="accountSaveModel.username" required placeholder="Örn: ahmet_yilmaz" class="border-round-md">
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="email" class="font-medium text-800">E-Posta Adresi *</label>
+                            <input id="email" name="email" type="email" pInputText [(ngModel)]="accountSaveModel.email" required placeholder="ahmet@example.com" class="border-round-md">
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="password" class="font-medium text-800">Şifre *</label>
+                            <input id="password" name="password" type="password" pInputText [(ngModel)]="accountSaveModel.password" required placeholder="••••••••" class="border-round-md">
+                        </div>
+
+                        <div class="field mb-4 col-12">
+                            <label for="role" class="font-medium text-800">Kullanıcı Rolü *</label>
+                            <p-dropdown id="role" name="role" [options]="roles" [(ngModel)]="accountSaveModel.roleName" placeholder="Rol Seçin" styleClass="border-round-md" required></p-dropdown>
+                        </div>
+
+                        <div class="field col-12 flex justify-content-end">
+                            <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Kullanıcıyı Kaydet" icon="pi pi-plus" (click)="ekle()" class="w-full p-button-primary border-round-md py-2 font-bold" [disabled]="accountSaveForm.form.invalid"></button>
+                        </div>
                     </div>
-                    <div class="field mb-4 col-12 flex justify-content-end flex-wrap">
-                        <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Kaydet" (click)="ekle()" class="w-auto mt-3" [disabled]="accountSaveForm.form.invalid"></button>
-                    </div>
-                </div>
-            </form>
+                </form>
+            </div>
+        </div>
 
-            <div class="grid formgrid p-fluid mt-5">
-                <div class="field mb-4 col-12">
-                    <p-table responsiveLayout="scroll" #dt [value]="accountList" [rows]="8" [paginator]="true">
-                        <ng-template pTemplate="header">
-                            <tr>
-
-                                <th pSortableColumn="email" style="width:80%" class="white-space-nowrap">EMail
-                                    <p-sortIcon field="email"></p-sortIcon>
-                                <th pSortableColumn="ekleyen" style="width:80%" class="white-space-nowrap">Ekleyen
-                                    <p-sortIcon field="ekleyen"></p-sortIcon>
-
-                                <th style="width:10%">Güncelle</th>
-                                <th style="width:10%">Sil</th>
-
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="body" let-accounts>
-                            <tr>
-
-                                <td>{{ accounts.email }}</td>
-                                <td>{{ accounts.ekleyen }}</td>
-                                <td>
-                                    <button pButton class="p-button-warning w-auto" (click)="guncelleDialog(accounts)">
-                                        Güncelle
-                                    </button>
-                                </td>
-                                <td>
-                                    <button pButton class="p-button-danger w-auto" (click)="sil(accounts.id)">
-                                        Sil
-                                    </button>
-                                </td>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="summary">
-                            <div class="flex align-items-center justify-content-between">
-                                Toplamda {{accountList ? accountList.length : 0 }} tane hesap var.
-                            </div>
-                        </ng-template>
-                    </p-table>
-                </div>
+        <!-- Kullanıcı Listesi -->
+        <div class="col-12 lg:col-8">
+            <div class="p-table-container">
+                <p-table responsiveLayout="scroll" #dt [value]="accountList" [rows]="10" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="username" class="white-space-nowrap">Kullanıcı Adı <p-sortIcon field="username"></p-sortIcon></th>
+                            <th pSortableColumn="email" class="white-space-nowrap">E-Posta <p-sortIcon field="email"></p-sortIcon></th>
+                            <th pSortableColumn="roleName" class="white-space-nowrap text-center">Rol <p-sortIcon field="roleName"></p-sortIcon></th>
+                            <th style="width: 15%" class="text-center">İşlemler</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-user>
+                        <tr>
+                            <td class="font-bold text-900">{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td class="text-center">
+                                <span class="badge px-2 py-1 border-round font-semibold text-xs" 
+                                      [ngClass]="user.roleName === 'Admin' ? 'bg-red-50 text-red-700 border-1 border-red-200' : 
+                                                 user.roleName === 'Parent' ? 'bg-blue-50 text-blue-700 border-1 border-blue-200' : 
+                                                 'bg-green-50 text-green-700 border-1 border-green-200'">
+                                    {{ user.roleName }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="flex justify-content-center gap-2">
+                                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-warning p-button-sm" (click)="guncelleDialog(user)" pTooltip="Düzenle" tooltipPosition="top"></button>
+                                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm" (click)="sil(user.id)" pTooltip="Sil" tooltipPosition="top"></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="4" class="text-center p-4 text-500">Kullanıcı bulunamadı.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
             </div>
         </div>
     </div>
 </div>
-<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '60rem'}" [modal]="true" header="Account Güncelle">
 
-    <div class="col-12 md:col-12">
-        <form #accountUpdateForm="ngForm">
-            <div class="p-fluid p-formgrid grid">
-                <div class="field mb-1 col-12">
-                    <label for="cloneEmail" class="font-medium text-900">EPosta</label>
-                    <input id="cloneEmail" name="cloneEmail" type="text" pInputText [(ngModel)]="accountUpdateModel.email" required>
+<!-- Güncelleme Dialog'u -->
+<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '35rem'}" [modal]="true" header="Kullanıcı Düzenle" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <form #accountUpdateForm="ngForm" class="pt-3">
+            <div class="grid formgrid">
+                <div class="field mb-3 col-12">
+                    <label for="cloneUsername" class="font-medium text-800">Kullanıcı Adı *</label>
+                    <input id="cloneUsername" name="cloneUsername" type="text" pInputText [(ngModel)]="accountUpdateModel.username" required class="border-round-md">
                 </div>
-                <div class="field mb-4 col-12  flex justify-content-end flex-wrap">
-                    <button pButton pRipple label="Kaydet" class="w-auto mt-3" (click)="guncelle()" [disabled]="accountUpdateForm.invalid"></button>
+
+                <div class="field mb-3 col-12">
+                    <label for="cloneEmail" class="font-medium text-800">E-Posta *</label>
+                    <input id="cloneEmail" name="cloneEmail" type="email" pInputText [(ngModel)]="accountUpdateModel.email" required class="border-round-md">
+                </div>
+
+                <div class="field mb-4 col-12">
+                    <label for="cloneRole" class="font-medium text-800">Rolü *</label>
+                    <p-dropdown id="cloneRole" name="cloneRole" [options]="roles" [(ngModel)]="accountUpdateModel.roleName" styleClass="border-round-md" required></p-dropdown>
                 </div>
             </div>
         </form>
-    </div>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showGuncelleDialog = false"></button>
+        <button pButton pRipple label="Kaydet" icon="pi pi-check" class="p-button-primary border-round-md font-bold" (click)="guncelle()" [disabled]="!accountUpdateModel.username || !accountUpdateModel.email || !accountUpdateModel.roleName"></button>
+    </ng-template>
 </p-dialog>

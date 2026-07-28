@@ -37,11 +37,8 @@ const routes: Routes = [
             },       
             {
                 path: '',
-                data: { breadcrumb: 'Lesson Management' },
-                loadChildren: () =>
-                    import('./demo/components/auth/login2/login2.module').then(
-                        (m) => m.Login2Module
-                    ),
+                redirectTo: 'dashboard',
+                pathMatch: 'full'
             },          
             {
                 path: 'uikit',
@@ -132,6 +129,13 @@ const routes: Routes = [
         loadChildren: () =>
             import('./demo/components/notfound2/notfound2.module').then(
                 (m) => m.Notfound2Module
+            ),
+    },
+    {
+        path: 'auth',
+        loadChildren: () =>
+            import('./demo/components/auth/auth.module').then(
+                (m) => m.AuthModule
             ),
     },
     {

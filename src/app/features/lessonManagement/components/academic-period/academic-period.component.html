@@ -1,0 +1,102 @@
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Akademik Dönem Yönetimi</span>
+            <span class="text-600 text-sm">Eğitim-öğretim dönemlerini ve tarihlerini tanımlayın.</span>
+        </div>
+        <i class="pi pi-calendar text-primary text-3xl opacity-80"></i>
+    </div>
+
+    <div class="grid">
+        <!-- Sol taraf: Ekleme Formu -->
+        <div class="col-12 lg:col-4">
+            <div class="p-3 border-1 border-100 border-round-lg bg-gray-50">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2">Yeni Dönem Ekle</span>
+                <form #periodSaveForm="ngForm">
+                    <div class="grid formgrid p-fluid">
+                        <div class="field mb-3 col-12">
+                            <label for="name" class="font-medium text-800">Dönem Adı *</label>
+                            <input id="name" name="name" type="text" pInputText [(ngModel)]="periodSaveModel.name" placeholder="Örn: 2025-2026 Güz" required class="border-round-md">
+                        </div>
+                        
+                        <div class="field mb-3 col-12">
+                            <label for="startDate" class="font-medium text-800">Başlangıç Tarihi</label>
+                            <p-calendar id="startDate" name="startDate" [(ngModel)]="periodSaveModel.startDate" dateFormat="dd.mm.yy" [showIcon]="true" placeholder="Tarih Seçin" styleClass="border-round-md"></p-calendar>
+                        </div>
+
+                        <div class="field mb-4 col-12">
+                            <label for="endDate" class="font-medium text-800">Bitiş Tarihi</label>
+                            <p-calendar id="endDate" name="endDate" [(ngModel)]="periodSaveModel.endDate" dateFormat="dd.mm.yy" [showIcon]="true" placeholder="Tarih Seçin" styleClass="border-round-md"></p-calendar>
+                        </div>
+
+                        <div class="field col-12 flex justify-content-end">
+                            <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Dönemi Kaydet" icon="pi pi-plus" (click)="ekle()" class="w-full p-button-primary border-round-md py-2 font-bold" [disabled]="periodSaveForm.form.invalid"></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sağ taraf: Dönem Listesi -->
+        <div class="col-12 lg:col-8">
+            <div class="p-table-container">
+                <p-table responsiveLayout="scroll" #dt [value]="periodList" [rows]="5" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="name" class="white-space-nowrap">Dönem Adı <p-sortIcon field="name"></p-sortIcon></th>
+                            <th pSortableColumn="startDate" class="white-space-nowrap">Başlangıç Tarihi <p-sortIcon field="startDate"></p-sortIcon></th>
+                            <th pSortableColumn="endDate" class="white-space-nowrap">Bitiş Tarihi <p-sortIcon field="endDate"></p-sortIcon></th>
+                            <th style="width: 15%" class="text-center">İşlemler</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-period>
+                        <tr>
+                            <td class="font-semibold text-900">{{ period.name }}</td>
+                            <td>{{ (period.startDate | date:'dd.MM.yyyy') || '-' }}</td>
+                            <td>{{ (period.endDate | date:'dd.MM.yyyy') || '-' }}</td>
+                            <td class="text-center">
+                                <div class="flex justify-content-center gap-2">
+                                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-warning p-button-sm" (click)="guncelleDialog(period)" pTooltip="Düzenle" tooltipPosition="top"></button>
+                                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm" (click)="sil(period.id)" pTooltip="Sil" tooltipPosition="top"></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="4" class="text-center p-4 text-500">Kayıtlı akademik dönem bulunmamaktadır.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Güncelleme Dialog'u -->
+<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '35rem'}" [modal]="true" header="Dönem Düzenle" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <form #periodUpdateForm="ngForm" class="pt-3">
+            <div class="grid formgrid">
+                <div class="field mb-3 col-12">
+                    <label for="cloneName" class="font-medium text-800">Dönem Adı *</label>
+                    <input id="cloneName" name="cloneName" type="text" pInputText [(ngModel)]="periodUpdateModel.name" required class="border-round-md">
+                </div>
+                
+                <div class="field mb-3 col-12">
+                    <label for="cloneStartDate" class="font-medium text-800">Başlangıç Tarihi</label>
+                    <p-calendar id="cloneStartDate" name="cloneStartDate" [(ngModel)]="periodUpdateModel.startDate" dateFormat="dd.mm.yy" [showIcon]="true" styleClass="border-round-md"></p-calendar>
+                </div>
+
+                <div class="field mb-4 col-12">
+                    <label for="cloneEndDate" class="font-medium text-800">Bitiş Tarihi</label>
+                    <p-calendar id="cloneEndDate" name="cloneEndDate" [(ngModel)]="periodUpdateModel.endDate" dateFormat="dd.mm.yy" [showIcon]="true" styleClass="border-round-md"></p-calendar>
+                </div>
+            </div>
+        </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showGuncelleDialog = false"></button>
+        <button pButton pRipple label="Güncellemeyi Kaydet" icon="pi pi-check" class="p-button-primary border-round-md font-bold" (click)="guncelle()" [disabled]="!periodUpdateModel.name"></button>
+    </ng-template>
+</p-dialog>

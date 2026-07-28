@@ -11,6 +11,8 @@ import { LessonService } from '../../services/lesson.service';
 import { LessonDto } from '../../models/lessonDto';
 import { UpdateLessonDto } from '../../models/updateLessonDto';
 import { CreateLessonDto } from '../../models/createLessonDto';
+import { BranchService } from '../../services/branch.service';
+import { BranchDto } from '../../models/branchDto';
 
 @Component({
     selector: 'app-lesson',
@@ -18,11 +20,26 @@ import { CreateLessonDto } from '../../models/createLessonDto';
 })
 export class LessonComponent implements OnInit {
     lessonList!: LessonDto[];
+    branchList: BranchDto[] = [];
     lessonUpdateModel = new UpdateLessonDto();
     lessonSaveModel = new CreateLessonDto();
     showGuncelleDialog: boolean = false;
+
+    levelList = [
+        { label: 'Starter', value: 0 },
+        { label: 'A1', value: 1 },
+        { label: 'A2', value: 2 },
+        { label: 'B1', value: 3 },
+        { label: 'B2', value: 4 },
+        { label: 'C1', value: 5 },
+        { label: 'C2', value: 6 },
+        { label: 'ExamPrep', value: 7 },
+        { label: 'Kids', value: 8 }
+    ];
+
     constructor(
         private lessonService: LessonService,
+        private branchService: BranchService,
         private messageService: MessageService,
         private confirmationService: ConfirmationService
     ) {}
@@ -43,6 +60,18 @@ export class LessonComponent implements OnInit {
         //     ]
 
         this.getLessons();
+        this.getBranches();
+    }
+
+    getBranches() {
+        this.branchService.getAllAsync().subscribe({
+            next: (data) => {
+                this.branchList = data;
+            },
+            error: (err) => {
+                console.error('Şubeler yüklenemedi:', err);
+            }
+        });
     }
 
     getLessons() {
@@ -113,6 +142,7 @@ export class LessonComponent implements OnInit {
                     detail: ' Güncellendi',
                 });
                 this.showGuncelleDialog = false;
+                this.getLessons();
             },
             error: (err) => {
                 this.messageService.add({
@@ -123,12 +153,11 @@ export class LessonComponent implements OnInit {
                 console.error('An error occurred:', err);
             },
         });
-        this.showGuncelleDialog = false;
     }
 
     guncelleDialog(value: any) {
         console.log(value);
-        this.lessonUpdateModel = value;
+        this.lessonUpdateModel = { ...value };
         this.showGuncelleDialog = true;
     }
 

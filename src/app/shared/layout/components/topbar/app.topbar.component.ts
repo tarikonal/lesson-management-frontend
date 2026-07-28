@@ -27,26 +27,30 @@ export class AppTopbarComponent {
     }
 
     get getCurrentUser() {
-        //this.user = JSON.parse(<string>sessionStorage.getItem('currentUser'));
-        //this.user = <string>sessionStorage.getItem('currentUser');
-        //return (this.user.firstname + " " + this.user.lastname)
-        // if (this.user === null) {
-        //     return '';
-        // }
-
-        return localStorage.getItem('currentUser');;
+        const userStr = localStorage.getItem('currentUser');
+        if (!userStr) return '';
+        try {
+            const userObj = JSON.parse(userStr);
+            return userObj.username || userObj.Username || userStr;
+        } catch {
+            return userStr;
+        }
     }
     
     get getTitle() {
-        this.user = JSON.parse(<string>sessionStorage.getItem('currentUser'));
-        return this.user.title;
+        const userStr = localStorage.getItem('currentUser');
+        if (!userStr) return '';
+        try {
+            const userObj = JSON.parse(userStr);
+            return userObj.title || userObj.username || '';
+        } catch {
+            return userStr;
+        }
     }
 
     logout() {
         localStorage.clear();
-        //this.router.navigate(['/auth/login']);
-        //window.location.href = 'http://localhost:4200/login2';
-        window.location.href = 'https://ders.tarikonal.com.tr';
+        this.router.navigate(['/auth/login2']);
     }
 
     onMenuButtonClick() {

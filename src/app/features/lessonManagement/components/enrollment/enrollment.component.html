@@ -1,0 +1,172 @@
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Öğrenci Kayıt Yönetimi</span>
+            <span class="text-600 text-sm">Öğrencilerin sınıf/kurs kayıtlarını oluşturun ve sözleşme finansallarını yönetin.</span>
+        </div>
+        <i class="pi pi-file-edit text-primary text-3xl opacity-80"></i>
+    </div>
+
+    <div class="grid">
+        <!-- Sol taraf: Yeni Kayıt Formu -->
+        <div class="col-12 lg:col-4">
+            <div class="p-3 border-1 border-100 border-round-lg bg-gray-50">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2">Yeni Kayıt Oluştur</span>
+                <form #enrollmentSaveForm="ngForm">
+                    <div class="grid formgrid p-fluid">
+                        <div class="field mb-3 col-12">
+                            <label for="student" class="font-medium text-800">Öğrenci *</label>
+                            <p-dropdown 
+                                id="student" 
+                                name="student" 
+                                [options]="studentList" 
+                                optionLabel="name" 
+                                [(ngModel)]="enrollmentSaveModel.studentId" 
+                                optionValue="id"
+                                placeholder="Öğrenci Seçin" 
+                                [filter]="true" 
+                                filterBy="name"
+                                required
+                                styleClass="border-round-md">
+                            </p-dropdown>
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="lesson" class="font-medium text-800">Kurs / Ders *</label>
+                            <p-dropdown 
+                                id="lesson" 
+                                name="lesson" 
+                                [options]="lessonList" 
+                                optionLabel="name" 
+                                [(ngModel)]="enrollmentSaveModel.lessonId" 
+                                optionValue="id"
+                                placeholder="Ders Seçin" 
+                                [filter]="true" 
+                                filterBy="name"
+                                (onChange)="onLessonSelect()"
+                                required
+                                styleClass="border-round-md">
+                            </p-dropdown>
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="period" class="font-medium text-800">Akademik Dönem *</label>
+                            <p-dropdown 
+                                id="period" 
+                                name="period" 
+                                [options]="periodList" 
+                                optionLabel="name" 
+                                [(ngModel)]="enrollmentSaveModel.academicPeriodId" 
+                                optionValue="id"
+                                placeholder="Dönem Seçin" 
+                                required
+                                styleClass="border-round-md">
+                            </p-dropdown>
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="totalAmount" class="font-medium text-800">Brüt Tutar (TL) *</label>
+                            <input id="totalAmount" name="totalAmount" type="number" pInputText [(ngModel)]="enrollmentSaveModel.totalAmount" placeholder="0.00" required class="border-round-md">
+                        </div>
+
+                        <div class="field mb-4 col-12">
+                            <label for="discountAmount" class="font-medium text-800">İndirim Tutarı (TL)</label>
+                            <input id="discountAmount" name="discountAmount" type="number" pInputText [(ngModel)]="enrollmentSaveModel.discountAmount" placeholder="0.00" class="border-round-md">
+                        </div>
+
+                        <div class="field col-12 flex justify-content-end">
+                            <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Kaydı Tamamla" icon="pi pi-check" (click)="ekle()" class="w-full p-button-primary border-round-md py-2 font-bold" [disabled]="enrollmentSaveForm.form.invalid"></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sağ taraf: Kayıt Listesi -->
+        <div class="col-12 lg:col-8">
+            <div class="p-table-container">
+                <p-table responsiveLayout="scroll" #dt [value]="enrollmentList" [rows]="6" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="contractNumber" class="white-space-nowrap">Sözleşme No <p-sortIcon field="contractNumber"></p-sortIcon></th>
+                            <th pSortableColumn="studentName" class="white-space-nowrap">Öğrenci <p-sortIcon field="studentName"></p-sortIcon></th>
+                            <th pSortableColumn="lessonName" class="white-space-nowrap">Ders/Kurs <p-sortIcon field="lessonName"></p-sortIcon></th>
+                            <th pSortableColumn="academicPeriodName" class="white-space-nowrap">Dönem <p-sortIcon field="academicPeriodName"></p-sortIcon></th>
+                            <th class="text-right">Net Tutar</th>
+                            <th class="text-center">Ödeme Planı</th>
+                            <th style="width: 15%" class="text-center">İşlemler</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-enrollment>
+                        <tr>
+                            <td class="font-semibold text-primary">{{ enrollment.contractNumber }}</td>
+                            <td class="font-semibold text-900">{{ enrollment.studentName }}</td>
+                            <td>{{ enrollment.lessonName }}</td>
+                            <td>{{ enrollment.academicPeriodName || '-' }}</td>
+                            <td class="text-right font-bold text-900">
+                                {{ enrollment.netAmount | currency:'TRY':'symbol-narrow':'1.2-2' }}
+                                <div class="text-xs text-500 font-normal" *ngIf="enrollment.discountAmount > 0">
+                                    Brüt: {{ enrollment.totalAmount | currency:'TRY':'':'1.0-0' }} (İnd: -{{ enrollment.discountAmount | currency:'TRY':'':'1.0-0' }})
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge font-semibold text-xs border-round px-2 py-1" 
+                                      [ngClass]="enrollment.hasPaymentPlan ? 'bg-green-50 text-green-700' : 'bg-orange-50 text-orange-700'">
+                                    {{ enrollment.hasPaymentPlan ? 'Planlı' : 'Plansız' }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="flex justify-content-center gap-2">
+                                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-warning p-button-sm" (click)="guncelleDialog(enrollment)" pTooltip="Düzenle" tooltipPosition="top"></button>
+                                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm" (click)="sil(enrollment.id)" pTooltip="Sil" tooltipPosition="top"></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="7" class="text-center p-4 text-500">Kayıtlı öğrenci kaydı bulunmamaktadır.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Güncelleme Dialog'u -->
+<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '35rem'}" [modal]="true" header="Kayıt Düzenle" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <form #enrollmentUpdateForm="ngForm" class="pt-3">
+            <div class="grid formgrid">
+                <div class="field mb-3 col-12">
+                    <label for="cloneTotal" class="font-medium text-800">Brüt Tutar (TL) *</label>
+                    <input id="cloneTotal" name="cloneTotal" type="number" pInputText [(ngModel)]="enrollmentUpdateModel.totalAmount" required class="border-round-md">
+                </div>
+
+                <div class="field mb-3 col-12">
+                    <label for="cloneDiscount" class="font-medium text-800">İndirim Tutarı (TL)</label>
+                    <input id="cloneDiscount" name="cloneDiscount" type="number" pInputText [(ngModel)]="enrollmentUpdateModel.discountAmount" class="border-round-md">
+                </div>
+                
+                <div class="field mb-4 col-12">
+                    <label for="clonePeriod" class="font-medium text-800">Akademik Dönem *</label>
+                    <p-dropdown 
+                        id="clonePeriod" 
+                        name="clonePeriod" 
+                        [options]="periodList" 
+                        optionLabel="name" 
+                        [(ngModel)]="enrollmentUpdateModel.academicPeriodId" 
+                        optionValue="id"
+                        required
+                        styleClass="border-round-md">
+                    </p-dropdown>
+                </div>
+            </div>
+        </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showGuncelleDialog = false"></button>
+        <button pButton pRipple label="Güncellemeyi Kaydet" icon="pi pi-check" class="p-button-primary border-round-md font-bold" (click)="guncelle()" [disabled]="!enrollmentUpdateModel.totalAmount || !enrollmentUpdateModel.academicPeriodId"></button>
+    </ng-template>
+</p-dialog>

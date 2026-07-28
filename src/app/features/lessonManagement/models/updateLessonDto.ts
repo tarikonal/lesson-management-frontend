@@ -13,6 +13,9 @@
 export class UpdateLessonDto { 
     id?: any;
     name?: string;
+    branchId?: string | null;
+    level?: number | null;
+    price?: number;
     guncelleyenKullaniciId?: any | null;
     ekleyenKullaniciId?: any | null;
     eklemeTarihi?:any;

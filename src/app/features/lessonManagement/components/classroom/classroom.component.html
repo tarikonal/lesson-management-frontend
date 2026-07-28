@@ -1,0 +1,90 @@
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Sınıf Yönetimi</span>
+            <span class="text-600 text-sm">Dil okulu sınıflarını (şube bazlı) tanımlayın, düzenleyin veya silin.</span>
+        </div>
+        <i class="pi pi-book text-primary text-3xl opacity-80"></i>
+    </div>
+
+    <div class="grid">
+        <!-- Sol taraf: Ekleme Formu -->
+        <div class="col-12 lg:col-4">
+            <div class="p-3 border-1 border-100 border-round-lg bg-gray-50">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2">Yeni Sınıf Ekle</span>
+                <form #classroomSaveForm="ngForm">
+                    <div class="grid formgrid p-fluid">
+                        <div class="field mb-3 col-12">
+                            <label for="name" class="font-medium text-800">Sınıf Adı *</label>
+                            <input id="name" name="name" type="text" pInputText [(ngModel)]="classroomSaveModel.name" placeholder="Örn: 10-A" required class="border-round-md">
+                        </div>
+
+                        <div class="field mb-4 col-12">
+                            <label for="branchId" class="font-medium text-800">Şube *</label>
+                            <p-dropdown id="branchId" name="branchId" [options]="branchList" [(ngModel)]="classroomSaveModel.branchId" optionLabel="name" optionValue="id" placeholder="Şube Seçin" [required]="true" styleClass="border-round-md"></p-dropdown>
+                        </div>
+
+                        <div class="field col-12 flex justify-content-end">
+                            <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Sınıfı Kaydet" icon="pi pi-plus" (click)="ekle()" class="w-full p-button-primary border-round-md py-2 font-bold" [disabled]="classroomSaveForm.form.invalid"></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sağ taraf: Sınıf Listesi -->
+        <div class="col-12 lg:col-8">
+            <div class="p-table-container">
+                <p-table responsiveLayout="scroll" #dt [value]="classroomList" [rows]="5" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="name" class="white-space-nowrap">Sınıf Adı <p-sortIcon field="name"></p-sortIcon></th>
+                            <th pSortableColumn="branchName" class="white-space-nowrap">Bağlı Şube <p-sortIcon field="branchName"></p-sortIcon></th>
+                            <th style="width: 20%" class="text-center">İşlemler</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-classroom>
+                        <tr>
+                            <td class="font-semibold text-900">{{ classroom.name }}</td>
+                            <td>{{ classroom.branchName || '-' }}</td>
+                            <td class="text-center">
+                                <div class="flex justify-content-center gap-2">
+                                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-warning p-button-sm" (click)="guncelleDialog(classroom)" pTooltip="Düzenle" tooltipPosition="top"></button>
+                                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm" (click)="sil(classroom.id)" pTooltip="Sil" tooltipPosition="top"></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="3" class="text-center p-4 text-500">Kayıtlı sınıf bulunmamaktadır.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Güncelleme Dialog'u -->
+<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '30rem'}" [modal]="true" header="Sınıf Düzenle" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <form #classroomUpdateForm="ngForm" class="pt-3">
+            <div class="grid formgrid">
+                <div class="field mb-3 col-12">
+                    <label for="cloneName" class="font-medium text-800">Sınıf Adı *</label>
+                    <input id="cloneName" name="cloneName" type="text" pInputText [(ngModel)]="classroomUpdateModel.name" required class="border-round-md">
+                </div>
+
+                <div class="field mb-4 col-12">
+                    <label for="cloneBranchId" class="font-medium text-800">Şube *</label>
+                    <p-dropdown id="cloneBranchId" name="cloneBranchId" [options]="branchList" [(ngModel)]="classroomUpdateModel.branchId" optionLabel="name" optionValue="id" placeholder="Şube Seçin" [required]="true" styleClass="border-round-md"></p-dropdown>
+                </div>
+            </div>
+        </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showGuncelleDialog = false"></button>
+        <button pButton pRipple label="Güncellemeyi Kaydet" icon="pi pi-check" class="p-button-primary border-round-md font-bold" (click)="guncelle()" [disabled]="!classroomUpdateModel.name || !classroomUpdateModel.branchId"></button>
+    </ng-template>
+</p-dialog>

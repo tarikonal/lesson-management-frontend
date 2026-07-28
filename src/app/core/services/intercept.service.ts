@@ -25,39 +25,47 @@ export class InterceptService implements HttpInterceptor {
         private datepipe: DatePipe
     ) {}
 
-    private compareDates = (d1: string, d2: any): boolean => {
-        const date2 = new Date(d2);
-
-        console.log('date2 = ' + date2.toLocaleString());
-        console.log('d1 = ' + d1);
-
-        console.log(d1 <= date2.toLocaleString());
-        return d1 <= date2.toLocaleString();
-        //console.log(`${d1} is less than ${d2}`);
-
-        // } else if (date1 > date2) {
-        //     console.log(`${d1} is greater than ${d2}`);
-        // } else {
-        //     console.log(`Both dates are equal`);
-        // }
-    };
-
-    private tokenExpired(token: string) {
-        // console.log('Token expired = ' +token);
-        // const expiry = (JSON.parse(atob(token.split('.')[1]))).exp;
-        // return (Math.floor((new Date).getTime() / 1000)) >= expiry;
-        //check the datetime string with current date and time
-
-        console.log('Token expired = ' + token);
-        console.log(Math.floor(new Date().getTime() / 1000));
-        console.log(Math.floor(new Date(token).getTime() / 1000));
-        return (
-            Math.floor(new Date().getTime() / 1000) >
-            Math.floor(new Date(token).getTime() / 1000)
-        );
+    private base64UrlDecode(str: string): string {
+        let output = str.replace(/-/g, '+').replace(/_/g, '/');
+        switch (output.length % 4) {
+            case 0:
+                break;
+            case 2:
+                output += '==';
+                break;
+            case 3:
+                output += '=';
+                break;
+            default:
+                throw new Error('Illegal base64url string!');
+        }
+        return atob(output);
     }
 
+    private tokenExpired(token: string): boolean {
+        try {
+            const tokenParts = token.split('.');
+            if (tokenParts.length < 2) {
+                return true;
+            }
+            const payload = JSON.parse(this.base64UrlDecode(tokenParts[1]));
+            if (!payload || !payload.exp) {
+                return true;
+            }
+            const currentTime = Math.floor(new Date().getTime() / 1000);
+            return currentTime >= payload.exp;
+        } catch (e) {
+            console.error('Error checking token expiration:', e);
+            return true;
+        }
+    }
 
+    private clearAuthStorage() {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('accessTokenExpiredDate');
+        localStorage.removeItem('userRole');
+    }
 
     intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         console.log('Interceptor çalıştı');
@@ -67,15 +75,19 @@ export class InterceptService implements HttpInterceptor {
             console.log('Access Token bulundu:', accessToken);
     
             // Token süresinin dolup dolmadığını kontrol et
-            const accessTokenExpiredDateStr = localStorage.getItem('accessTokenExpiredDate');
-            if (accessTokenExpiredDateStr && this.tokenExpired(accessTokenExpiredDateStr)) {
+            if (this.tokenExpired(accessToken)) {
                 this.messageService.add({
                     severity: 'error',
                     summary: 'Hata',
                     detail: 'Token süresi dolmuş, giriş yapmanız gerekiyor.',
                 });
-                this.router.navigate(['/auth/login']);
-                return next.handle(req.clone()); // Hangi istek yapıldığını bilmiyorum, orijinal isteği tekrar göndermeye gerek yok
+                this.clearAuthStorage();
+                this.router.navigate(['/auth/login2']);
+                return throwError(() => new HttpErrorResponse({
+                    status: 401,
+                    statusText: 'Unauthorized',
+                    error: 'Token expired'
+                }));
             }
     
             // Token'ı header'a ekle
@@ -96,7 +108,8 @@ export class InterceptService implements HttpInterceptor {
                                 summary: 'Başarısız',
                                 detail: 'Giriş Sayfasına Yönlendiriliyorsunuz',
                             });
-                            //this.router.navigate(['/auth/login']);
+                            this.clearAuthStorage();
+                            this.router.navigate(['/auth/login2']);
                         } else {
                             // Diğer hata durumlarını ele al
                             this.messageService.add({

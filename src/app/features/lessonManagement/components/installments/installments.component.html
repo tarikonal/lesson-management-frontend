@@ -1,0 +1,118 @@
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Taksit Takibi</span>
+            <span class="text-600 text-sm">Geciken taksitleri görüntüleyin, velilere ödeme hatırlatmaları gönderin veya yaklaşan tahsilatları inceleyin.</span>
+        </div>
+        <i class="pi pi-bell text-primary text-3xl opacity-80"></i>
+    </div>
+
+    <!-- Özel Tab Butonları -->
+    <div class="flex border-bottom-1 surface-border mb-4">
+        <button pButton pRipple label="Geciken Taksitler" icon="pi pi-exclamation-circle" 
+                [class]="activeTab === 0 ? 'p-button-text p-button-danger border-bottom-2 border-red-500 border-noround font-bold px-4 py-3' : 'p-button-text p-button-secondary font-medium px-4 py-3'"
+                (click)="activeTab = 0"></button>
+        <button pButton pRipple label="Yaklaşan Taksitler" icon="pi pi-clock" 
+                [class]="activeTab === 1 ? 'p-button-text p-button-warning border-bottom-2 border-orange-500 border-noround font-bold px-4 py-3' : 'p-button-text p-button-secondary font-medium px-4 py-3'"
+                (click)="activeTab = 1"></button>
+    </div>
+
+    <!-- Tab 1: Geciken Taksitler -->
+    <div *ngIf="activeTab === 0">
+        <div class="flex flex-column sm:flex-row align-items-stretch sm:align-items-center justify-content-between gap-3 mb-4 bg-red-50 border-1 border-red-100 border-round-lg p-3">
+            <div class="flex align-items-center gap-3">
+                <i class="pi pi-exclamation-triangle text-red-600 text-3xl"></i>
+                <div>
+                    <span class="text-red-900 font-bold block">Geciken Borç Bildirimleri</span>
+                    <span class="text-red-700 text-xs">Vadesi geçmiş ve ödenmemiş taksiti olan tüm velilere sistem üzerinden hatırlatma kaydı oluşturun.</span>
+                </div>
+            </div>
+            <button pButton pRipple label="Gecikme Hatırlatmalarını Gönder" icon="pi pi-envelope" 
+                    class="p-button-danger border-round-md py-2 px-4 font-bold shadow-1" 
+                    (click)="sendOverdueReminders()" [disabled]="overdueInstallments.length === 0 || sendingReminders" [loading]="sendingReminders"></button>
+        </div>
+
+        <p-table responsiveLayout="scroll" #dtOverdue [value]="overdueInstallments" [rows]="10" [paginator]="true" [loading]="loadingOverdue" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Öğrenci</th>
+                    <th>Ders/Kurs</th>
+                    <th class="text-center" style="width: 10%">Taksit Sıra</th>
+                    <th pSortableColumn="dueDate">Vade Tarihi <p-sortIcon field="dueDate"></p-sortIcon></th>
+                    <th pSortableColumn="daysOverdue" class="text-center">Gecikme Günü <p-sortIcon field="daysOverdue"></p-sortIcon></th>
+                    <th class="text-right">Tutar</th>
+                    <th class="text-right">Ödenen</th>
+                    <th class="text-right">Kalan Borç</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-inst>
+                <tr class="bg-red-50 border-left-3 border-red-500">
+                    <td class="font-bold text-900">{{ inst.studentName }}</td>
+                    <td>{{ inst.lessonName }}</td>
+                    <td class="text-center font-semibold text-700">{{ inst.installmentNumber }}</td>
+                    <td class="text-red-700 font-semibold">{{ inst.dueDate | date:'dd.MM.yyyy' }}</td>
+                    <td class="text-center font-bold text-red-600 bg-red-100 border-round px-2 py-1 w-fit block m-auto">{{ inst.daysOverdue }} Gün</td>
+                    <td class="text-right font-medium">{{ inst.amount | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                    <td class="text-right text-green-700">{{ inst.paidAmount | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                    <td class="text-right text-red-700 font-bold">{{ (inst.amount - inst.paidAmount) | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="8" class="text-center p-4 text-500">
+                        <i class="pi pi-check text-green-600 text-xl mr-2"></i> Harika! Vadesi geçmiş taksit bulunmamaktadır.
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <!-- Tab 2: Yaklaşan Taksitler -->
+    <div *ngIf="activeTab === 1">
+        <div class="flex flex-column sm:flex-row align-items-stretch sm:align-items-center justify-content-between gap-3 mb-4 surface-50 border-1 border-100 border-round-lg p-3">
+            <div class="flex align-items-center gap-3">
+                <i class="pi pi-filter text-500 text-2xl"></i>
+                <div class="flex align-items-center gap-2">
+                    <span class="text-800 font-bold text-sm">Filtre:</span>
+                    <p-dropdown [options]="[
+                        {label: 'Gelecek 7 Gün', value: 7},
+                        {label: 'Gelecek 15 Gün', value: 15},
+                        {label: 'Gelecek 30 Gün', value: 30},
+                        {label: 'Gelecek 60 Gün', value: 60}
+                    ]" [(ngModel)]="upcomingDays" (onChange)="getUpcoming()" styleClass="w-12rem p-inputtext-sm border-round-md"></p-dropdown>
+                </div>
+            </div>
+            <button pButton pRipple label="Listeyi Yenile" icon="pi pi-refresh" class="p-button-outlined p-button-sm border-round-md w-auto" (click)="getUpcoming()"></button>
+        </div>
+
+        <p-table responsiveLayout="scroll" #dtUpcoming [value]="upcomingInstallments" [rows]="10" [paginator]="true" [loading]="loadingUpcoming" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Öğrenci</th>
+                    <th>Ders/Kurs</th>
+                    <th class="text-center" style="width: 10%">Taksit Sıra</th>
+                    <th pSortableColumn="dueDate">Vade Tarihi <p-sortIcon field="dueDate"></p-sortIcon></th>
+                    <th class="text-right">Tutar</th>
+                    <th class="text-right">Ödenen</th>
+                    <th class="text-right">Kalan Borç</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-inst>
+                <tr>
+                    <td class="font-bold text-900">{{ inst.studentName }}</td>
+                    <td>{{ inst.lessonName }}</td>
+                    <td class="text-center font-semibold text-700">{{ inst.installmentNumber }}</td>
+                    <td class="font-semibold text-800">{{ inst.dueDate | date:'dd.MM.yyyy' }}</td>
+                    <td class="text-right font-medium">{{ inst.amount | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                    <td class="text-right text-green-700">{{ inst.paidAmount | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                    <td class="text-right font-bold text-900">{{ (inst.amount - inst.paidAmount) | currency:'TRY':'symbol-narrow':'1.2-2' }}</td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="7" class="text-center p-4 text-500">Seçilen gün aralığında yaklaşan taksit bulunmamaktadır.</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>

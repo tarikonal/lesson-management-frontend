@@ -17,3 +17,325 @@ $gutter: 1rem; //for primeflex grid system
 @import "assets/demo/styles/flags/flags.css";
 @import "assets/demo/styles/badges.scss";
 @import "assets/demo/styles/code.scss";
+
+/* Premium Sidebar Menu Overrides */
+.layout-sidebar {
+    background: #0d131f !important; /* Rich Dark slate color */
+    border-right: 1px solid rgba(255, 255, 255, 0.04) !important;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15) !important;
+    transition: width .2s, left .2s !important;
+}
+
+.layout-sidebar-top {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+    padding: 1.5rem !important;
+}
+
+/* Sidebar Anchor Button */
+.layout-sidebar-anchor {
+    color: #0d9488 !important; /* Teal */
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+.layout-sidebar-anchor:hover {
+    background: rgba(13, 148, 136, 0.15) !important;
+}
+
+/* Sidebar Logo Styling */
+.layout-sidebar-logo path, .layout-sidebar-logo-slim path {
+    fill: #ffffff !important;
+}
+
+/* Menu Container Scrollbar */
+.layout-menu-container {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+.layout-menu-container::-webkit-scrollbar {
+    width: 6px;
+}
+.layout-menu-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+/* Menu Roots Headers */
+.layout-menuitem-root-text {
+    color: #0d9488 !important; /* Teal section header */
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1rem !important;
+    margin-top: 1.5rem !important;
+    margin-bottom: 0.5rem !important;
+    opacity: 0.8;
+}
+
+/* Menu Items Links */
+.layout-menu li a {
+    color: #94a3b8 !important; /* Muted Slate */
+    border-radius: 8px !important;
+    margin: 2px 8px !important;
+    padding: 10px 14px !important;
+    font-weight: 500 !important;
+    font-size: 0.9rem !important;
+    transition: all 0.2s ease-in-out !important;
+}
+
+/* Menu Icons */
+.layout-menu li a .layout-menuitem-icon {
+    color: #0d9488 !important; /* Default teal icons */
+    font-size: 1.1rem !important;
+    margin-right: 12px !important;
+    transition: transform 0.2s ease-in-out !important;
+}
+
+/* Menu Item Hover state */
+.layout-menu li a:hover {
+    background: rgba(20, 184, 166, 0.06) !important;
+    color: #ffffff !important;
+}
+.layout-menu li a:hover .layout-menuitem-icon {
+    color: #14b8a6 !important;
+    transform: scale(1.05);
+}
+
+/* Active Menu Route State */
+.layout-menu li a.active-route {
+    background: linear-gradient(135deg, #005f73 0%, #0a9396 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(10, 147, 150, 0.25) !important;
+    font-weight: 600 !important;
+}
+.layout-menu li a.active-route .layout-menuitem-icon {
+    color: #ffffff !important;
+}
+
+/* Submenu layout overrides */
+.layout-menu ul {
+    padding-left: 0.5rem !important;
+}
+
+/* Premium Login Redesign Page Styling */
+.login-wrapper {
+    background-color: #0b0f19;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Brand Side panel styling */
+.login-brand-side {
+    background: linear-gradient(135deg, #0d131f 0%, #08101a 60%, #064e3b 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
+    position: relative;
+}
+
+/* Glowing background elements for login page */
+.glow-orb-1 {
+    position: absolute;
+    top: -20%;
+    left: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(13, 148, 136, 0.15) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(80px);
+    border-radius: 50%;
+}
+
+.glow-orb-2 {
+    position: absolute;
+    bottom: -20%;
+    right: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(20, 184, 166, 0.12) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(80px);
+    border-radius: 50%;
+}
+
+.glow-orb-form {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    height: 80%;
+    background: radial-gradient(circle, rgba(13, 148, 136, 0.05) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(60px);
+    border-radius: 50%;
+}
+
+.login-mesh-pattern {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 24px 24px;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Form Side Panel */
+.login-form-side {
+    background-color: #0b0f19 !important;
+    position: relative;
+    border-left: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+/* Logo Box */
+.brand-logo-container {
+    width: 48px;
+    height: 48px;
+    background: rgba(13, 148, 136, 0.12);
+    border: 1px solid rgba(13, 148, 136, 0.3);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15);
+}
+
+/* Feature Boxes */
+.feature-icon-box {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.feature-item {
+    transition: all 0.2s ease;
+}
+
+.feature-item:hover {
+    transform: translateX(4px);
+}
+
+.feature-item:hover .feature-icon-box {
+    background: rgba(13, 148, 136, 0.12);
+    border-color: rgba(13, 148, 136, 0.4);
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15);
+}
+
+/* Premium Inputs */
+.premium-input-wrapper {
+    position: relative;
+    display: block;
+}
+
+.premium-input-wrapper .pi {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    z-index: 2;
+}
+
+.premium-input {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    padding: 14px 14px 14px 42px !important;
+    font-size: 0.95rem !important;
+    transition: all 0.2s ease-in-out !important;
+}
+
+.premium-input:focus {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: #14b8a6 !important;
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15) !important;
+    outline: none !important;
+}
+
+.premium-input::placeholder {
+    color: #475569 !important;
+}
+
+/* Premium Button */
+.premium-login-btn {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25) !important;
+    transition: all 0.2s ease !important;
+    cursor: pointer;
+}
+
+.premium-login-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #115e59 0%, #14b8a6 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(13, 148, 136, 0.35) !important;
+}
+
+.premium-login-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 10px rgba(13, 148, 136, 0.15) !important;
+}
+
+.premium-login-btn:disabled {
+    background: rgba(255, 255, 255, 0.04) !important;
+    color: rgba(255, 255, 255, 0.2) !important;
+    box-shadow: none !important;
+    cursor: not-allowed;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Custom styles for checkbox compatibility */
+.premium-checkbox .p-checkbox-box {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 6px !important;
+    transition: all 0.2s ease !important;
+    width: 20px !important;
+    height: 20px !important;
+}
+
+.premium-checkbox .p-checkbox-box.p-highlight {
+    background: #0d9488 !important;
+    border-color: #0d9488 !important;
+}
+
+.premium-checkbox .p-checkbox-box.p-focus {
+    box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15) !important;
+}
+
+/* Branded Sidebar Logo Container */
+.brand-logo-container-sidebar {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    background: rgba(13, 148, 136, 0.12);
+    border: 1px solid rgba(13, 148, 136, 0.3);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(13, 148, 136, 0.15);
+    transition: all 0.3s ease;
+}
+
+.layout-sidebar:hover .brand-logo-container-sidebar {
+    background: rgba(13, 148, 136, 0.2);
+    border-color: rgba(13, 148, 136, 0.5);
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.text-xxs {
+    font-size: 0.65rem !important;
+}

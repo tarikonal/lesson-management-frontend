@@ -12,7 +12,13 @@
 
 export class CreateStudentDto { 
     name?: string | null;
-    familyId?: any;
+    parentId?: string | null;
+    tcKimlikNo?: string | null;
+    gender?: string | null;
+    branchId?: string | null;
+    level?: number | null;
+    classroomId?: string | null;
+    studentNumber?: string | null;
     ekleyenKullaniciId?: any | null;
 }
 

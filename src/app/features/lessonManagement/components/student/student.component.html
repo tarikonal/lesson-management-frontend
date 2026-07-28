@@ -1,74 +1,148 @@
-<div class="card">
-    <span class="text-900 text-xl font-bold mb-4 block">Öğrenci</span>
-    <div class="grid">
-        <div class="col-12 lg:col-2">
-
-            <p class="m-0 p-0 text-600 line-height-3 mr-3">Ailenizdeki öğrencilerin girişini buradan yapabilirsiniz. Öğretmen iseniz ders verdiğiniz öğrencileri giriniz</p>
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Öğrenci Yönetimi</span>
+            <span class="text-600 text-sm">Kurumdaki öğrencilerin bilgilerini tanımlayın, güncelleyin ve velileri ile ilişkilendirin.</span>
         </div>
-        <div class="col-12 lg:col-10">
+        <i class="pi pi-users text-primary text-3xl opacity-80"></i>
+    </div>
 
+    <div class="grid">
+        <div class="col-12 lg:col-3">
+            <div class="surface-50 border-round-md p-3 border-1 border-200">
+                <span class="text-900 font-semibold block mb-2">Bilgilendirme</span>
+                <p class="m-0 p-0 text-600 line-height-3 text-sm">
+                    Yeni bir öğrenci eklemek için yan taraftaki formu kullanabilirsiniz. Her öğrenci sisteme kaydedilirken mutlaka bir <strong>Veli</strong> ile ilişkilendirilmelidir. Veli ve öğrenci eşleştirmesi doğrudan bu ekran üzerinden gerçekleştirilir.
+                </p>
+            </div>
+        </div>
+        <div class="col-12 lg:col-9">
             <form #studentSaveForm="ngForm">
                 <div class="grid formgrid p-fluid">
-                    <div class="field mb-1 col-12">
-                        <label for="name" class="font-medium text-900">İsim</label>
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="name" class="font-medium text-900">İsim Soyisim</label>
                         <input id="name" name="name" type="text" pInputText [(ngModel)]="studentSaveModel.name" required>
                     </div>
                     
-                    <div class="field mb-1 col-12">
-                        <label for="familyId" class="font-medium text-900">Aile</label>
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="parentId" class="font-medium text-900">Veli</label>
                         <p-dropdown 
-                            id="familyId" 
-                            name="familyId" 
-                            [options]="familyList" 
+                            id="parentId" 
+                            name="parentId" 
+                            [options]="parentList" 
                             optionLabel="name" 
-                            [(ngModel)]="studentSaveModel.familyId" 
+                            [(ngModel)]="studentSaveModel.parentId" 
                             optionValue="id"
-                            placeholder="Aile Seçiniz" 
+                            placeholder="Veli Seçiniz" 
                             [showClear]="true"
+                            [filter]="true" filterBy="name"
                             required>
                         </p-dropdown>
                     </div>
 
-                    <div class="field mb-4 col-12 flex justify-content-end flex-wrap">
-                        <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Kaydet" (click)="ekle()" class="w-auto mt-3" [disabled]="studentSaveForm.form.invalid"></button>
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="tcKimlikNo" class="font-medium text-900">T.C. Kimlik No</label>
+                        <input id="tcKimlikNo" name="tcKimlikNo" type="text" pInputText [(ngModel)]="studentSaveModel.tcKimlikNo" maxLength="11" pattern="^([0-9]{11})?$" placeholder="11 haneli TCKN">
                     </div>
 
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="gender" class="font-medium text-900">Cinsiyet</label>
+                        <p-dropdown 
+                            id="gender" 
+                            name="gender" 
+                            [options]="genderList" 
+                            optionLabel="label" 
+                            [(ngModel)]="studentSaveModel.gender" 
+                            optionValue="value"
+                            placeholder="Cinsiyet Seçiniz"
+                            [showClear]="true">
+                        </p-dropdown>
+                    </div>
 
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="branchId" class="font-medium text-900">Şube</label>
+                        <p-dropdown 
+                            id="branchId" 
+                            name="branchId" 
+                            [options]="branchList" 
+                            optionLabel="name" 
+                            [(ngModel)]="studentSaveModel.branchId" 
+                            optionValue="id"
+                            placeholder="Şube Seçiniz"
+                            [showClear]="true">
+                        </p-dropdown>
+                    </div>
+
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="level" class="font-medium text-900">Dil Seviyesi</label>
+                        <p-dropdown 
+                            id="level" 
+                            name="level" 
+                            [options]="levelList" 
+                            optionLabel="label" 
+                            [(ngModel)]="studentSaveModel.level" 
+                            optionValue="value"
+                            placeholder="Seviye Seçiniz"
+                            [showClear]="true">
+                        </p-dropdown>
+                    </div>
+
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="classroomId" class="font-medium text-900">Sınıf</label>
+                        <p-dropdown 
+                            id="classroomId" 
+                            name="classroomId" 
+                            [options]="classroomList" 
+                            optionLabel="name" 
+                            [(ngModel)]="studentSaveModel.classroomId" 
+                            optionValue="id"
+                            placeholder="Sınıf Seçiniz"
+                            [showClear]="true"
+                            [filter]="true" filterBy="name">
+                        </p-dropdown>
+                    </div>
+
+                    <div class="field mb-2 col-12 md:col-6">
+                        <label for="studentNumber" class="font-medium text-900">Okul Numarası</label>
+                        <input id="studentNumber" name="studentNumber" type="text" pInputText [(ngModel)]="studentSaveModel.studentNumber" placeholder="Örn: 12345">
+                    </div>
+
+                    <div class="field mb-4 col-12 flex justify-content-end flex-wrap">
+                        <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Öğrenci Kaydet" (click)="ekle()" class="w-auto mt-3" [disabled]="studentSaveForm.form.invalid"></button>
+                    </div>
                 </div>
             </form>
 
             <div class="grid formgrid p-fluid mt-5">
                 <div class="field mb-4 col-12">
-                    <p-table responsiveLayout="scroll" #dt [value]="studentList" [rows]="8" [paginator]="true">
+                    <p-table responsiveLayout="scroll" #dt [value]="studentList" [rows]="8" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
                         <ng-template pTemplate="header">
                             <tr>
-<!--                                <th pSortableColumn="id" style="width:80%" class="white-space-nowrap">ID-->
-<!--                                    <p-sortIcon field="id"></p-sortIcon>-->
-                                <th pSortableColumn="name" style="width:80%" class="white-space-nowrap">İsim
-                                    <p-sortIcon field="name"></p-sortIcon>
-                                    <th pSortableColumn="familyName" style="width:80%" class="white-space-nowrap">Aile Soyadı
-                                        <p-sortIcon field="familyName"></p-sortIcon>
-                                <!-- <th pSortableColumn="ekleyen" style="width:80%" class="white-space-nowrap">Ekleyen
-                                    <p-sortIcon field="ekleyen"></p-sortIcon> -->
-
+                                <th pSortableColumn="name" class="white-space-nowrap">İsim Soyisim <p-sortIcon field="name"></p-sortIcon></th>
+                                <th pSortableColumn="parentName" class="white-space-nowrap">Veli <p-sortIcon field="parentName"></p-sortIcon></th>
+                                <th pSortableColumn="tcKimlikNo" class="white-space-nowrap">T.C. Kimlik No <p-sortIcon field="tcKimlikNo"></p-sortIcon></th>
+                                <th pSortableColumn="branchName" class="white-space-nowrap">Şube <p-sortIcon field="branchName"></p-sortIcon></th>
+                                <th pSortableColumn="studentNumber" class="white-space-nowrap">Okul No <p-sortIcon field="studentNumber"></p-sortIcon></th>
+                                <th pSortableColumn="classroomName" class="white-space-nowrap">Sınıf <p-sortIcon field="classroomName"></p-sortIcon></th>
                                 <th style="width:10%">Güncelle</th>
                                 <th style="width:10%">Sil</th>
-
                             </tr>
                         </ng-template>
-                        <ng-template pTemplate="body" let-students>
+                        <ng-template pTemplate="body" let-student>
                             <tr>
-<!--                                <td>{{ amaclar.id }}</td>-->
-                                <td>{{ students.name }}</td>
-                                <td>{{ students.familyName }}</td>
-                                <!-- <td>{{ students.ekleyen }}</td> -->
+                                <td class="font-bold text-800">{{ student.name }}</td>
+                                <td>{{ student.parentName || '-' }}</td>
+                                <td>{{ student.tcKimlikNo || '-' }}</td>
+                                <td>{{ student.branchName || '-' }}</td>
+                                <td>{{ student.studentNumber || '-' }}</td>
+                                <td>{{ student.classroomName || '-' }}</td>
                                 <td>
-                                    <button pButton class="p-button-warning w-auto" (click)="guncelleDialog(students)">
+                                    <button pButton class="p-button-warning w-auto" (click)="guncelleDialog(student)">
                                         Güncelle
                                     </button>
                                 </td>
                                 <td>
-                                    <button pButton class="p-button-danger w-auto" (click)="sil(students.id)">
+                                    <button pButton class="p-button-danger w-auto" (click)="sil(student.id)">
                                         Sil
                                     </button>
                                 </td>
@@ -76,7 +150,7 @@
                         </ng-template>
                         <ng-template pTemplate="summary">
                             <div class="flex align-items-center justify-content-between">
-                                Toplamda {{studentList ? studentList.length : 0 }} tane amaç var.
+                                Toplamda {{studentList ? studentList.length : 0 }} öğrenci kayıtlıdır.
                             </div>
                         </ng-template>
                     </p-table>
@@ -85,29 +159,103 @@
         </div>
     </div>
 </div>
-<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '60rem'}" [modal]="true" header="Öğrenci Güncelle">
 
+<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '60rem'}" [modal]="true" header="Öğrenci Güncelle">
     <div class="col-12 md:col-12">
         <form #studentUpdateForm="ngForm">
             <div class="p-fluid p-formgrid grid">
-
-
-                <div class="field mb-1 col-12">
-                    <label for="cloneName" class="font-medium text-900">İsim</label>
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneName" class="font-medium text-900">İsim Soyisim</label>
                     <input id="cloneName" name="cloneName" type="text" pInputText [(ngModel)]="studentUpdateModel.name" required>
                 </div>
-                <span>diğer alan adları da eklenecek</span>
-                <div class="field mb-4 col-12  flex justify-content-end flex-wrap">
-                    <button pButton pRipple label="Kaydet" class="w-auto mt-3" (click)="guncelle()" [disabled]="studentUpdateForm.invalid"></button>
+                
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneParentId" class="font-medium text-900">Veli</label>
+                    <p-dropdown 
+                        id="cloneParentId" 
+                        name="cloneParentId" 
+                        [options]="parentList" 
+                        optionLabel="name" 
+                        [(ngModel)]="studentUpdateModel.parentId" 
+                        optionValue="id"
+                        placeholder="Veli Seçiniz" 
+                        [showClear]="true"
+                        [filter]="true" filterBy="name"
+                        required>
+                    </p-dropdown>
                 </div>
 
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneTcKimlikNo" class="font-medium text-900">T.C. Kimlik No</label>
+                    <input id="cloneTcKimlikNo" name="cloneTcKimlikNo" type="text" pInputText [(ngModel)]="studentUpdateModel.tcKimlikNo" maxLength="11" pattern="^([0-9]{11})?$" placeholder="11 haneli TCKN">
+                </div>
 
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneGender" class="font-medium text-900">Cinsiyet</label>
+                    <p-dropdown 
+                        id="cloneGender" 
+                        name="cloneGender" 
+                        [options]="genderList" 
+                        optionLabel="label" 
+                        [(ngModel)]="studentUpdateModel.gender" 
+                        optionValue="value"
+                        placeholder="Cinsiyet Seçiniz"
+                        [showClear]="true">
+                    </p-dropdown>
+                </div>
 
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneBranchId" class="font-medium text-900">Şube</label>
+                    <p-dropdown 
+                        id="cloneBranchId" 
+                        name="cloneBranchId" 
+                        [options]="branchList" 
+                        optionLabel="name" 
+                        [(ngModel)]="studentUpdateModel.branchId" 
+                        optionValue="id"
+                        placeholder="Şube Seçiniz"
+                        [showClear]="true">
+                    </p-dropdown>
+                </div>
 
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneLevel" class="font-medium text-900">Dil Seviyesi</label>
+                    <p-dropdown 
+                        id="cloneLevel" 
+                        name="cloneLevel" 
+                        [options]="levelList" 
+                        optionLabel="label" 
+                        [(ngModel)]="studentUpdateModel.level" 
+                        optionValue="value"
+                        placeholder="Seviye Seçiniz"
+                        [showClear]="true">
+                    </p-dropdown>
+                </div>
 
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneClassroomId" class="font-medium text-900">Sınıf</label>
+                    <p-dropdown 
+                        id="cloneClassroomId" 
+                        name="cloneClassroomId" 
+                        [options]="classroomList" 
+                        optionLabel="name" 
+                        [(ngModel)]="studentUpdateModel.classroomId" 
+                        optionValue="id"
+                        placeholder="Sınıf Seçiniz"
+                        [showClear]="true"
+                        [filter]="true" filterBy="name">
+                    </p-dropdown>
+                </div>
+
+                <div class="field mb-2 col-12 md:col-6">
+                    <label for="cloneStudentNumber" class="font-medium text-900">Okul Numarası</label>
+                    <input id="cloneStudentNumber" name="cloneStudentNumber" type="text" pInputText [(ngModel)]="studentUpdateModel.studentNumber" placeholder="Örn: 12345">
+                </div>
+
+                <div class="field mb-4 col-12 flex justify-content-end flex-wrap">
+                    <button pButton pRipple label="Kaydet" class="w-auto mt-3" (click)="guncelle()" [disabled]="studentUpdateForm.invalid"></button>
+                </div>
             </div>
         </form>
     </div>
-
-
 </p-dialog>

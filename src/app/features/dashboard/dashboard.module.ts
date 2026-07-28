@@ -22,7 +22,7 @@ import { InputSwitchModule } from 'primeng/inputswitch';
 import { DashboardRoutingModule } from './dashboard-routing.module';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { DashboardService } from './services/dashboard.service';
-//import { GraphsService } from '../strateji/services/graphs.service';
+import { CrmDashboardService } from '../../features/lessonManagement/services/crm-dashboard.service';
 
 @NgModule({
     declarations: [DashboardComponent],
@@ -49,7 +49,7 @@ import { DashboardService } from './services/dashboard.service';
     ],
     providers:[ // Servisleri ekleyin
         DashboardService,
-        //GraphsService
+        CrmDashboardService
     ]
 })
 export class DashboardModule {}

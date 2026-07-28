@@ -4,8 +4,9 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 import { environment } from 'src/environments/environment';
 import { AuthModel } from '../models/auth.model';
+import { UserModel } from '../models/user.model';
 
-const API_USERS_URL = `${environment.backendUrl}authentication/login`;
+const API_USERS_URL = `${environment.backendUrl}Account/login`;
 
 @Injectable({
     providedIn: 'root',
@@ -22,16 +23,29 @@ export class AuthHTTPService {
     }
 
     getUserByToken(token: string): Observable<any | undefined> {
-        // const user = UsersTable.users.find((u: UserModel) => {
-        //   return u.authToken === token;
-        // });
-
-        const user = sessionStorage.getItem('currentUser');
+        const user = localStorage.getItem('currentUser');
 
         if (!user) {
             return of(undefined);
         }
 
-        return of(user);
+        try {
+            const parsedUser = JSON.parse(user);
+            const userModel = new UserModel();
+            userModel.username = parsedUser.username || parsedUser.Username || parsedUser;
+            userModel.fullname = parsedUser.username || parsedUser.Username || parsedUser;
+            userModel.firstname = parsedUser.username || parsedUser.Username || parsedUser;
+            userModel.lastname = '';
+            userModel.authToken = token;
+            return of(userModel);
+        } catch {
+            const userModel = new UserModel();
+            userModel.username = user;
+            userModel.fullname = user;
+            userModel.firstname = user;
+            userModel.lastname = '';
+            userModel.authToken = token;
+            return of(userModel);
+        }
     }
 }

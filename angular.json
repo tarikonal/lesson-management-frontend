@@ -35,7 +35,10 @@
                             "node_modules/primeng/resources/primeng.min.css",
                             "node_modules/primeicons/primeicons.css"
                         ],
-                        "scripts": []
+                        "scripts": [],
+                        "allowedCommonJsDependencies": [
+                            "quill-delta"
+                        ]
                     },
                     "configurations": {
                         "production": {

@@ -1,72 +1,141 @@
-<div class=" bg-primary-reverse bg-primary-50">
-    <div class="flex justify-content-center">
-        <div class="w-full lg:w-5 h-screen text-center flex justify-content-center align-items-start">
-            <div class="z-5 w-full lg:w-8 px-6 text-center mt-8" style="max-width: 400px;">
-               
-                <h1 class="text-4xl font-light mt-4 text-primary-500">Kullanıcı Girişi</h1>
-                <p>Özel Ders Yönetim Sistemi Giriş Yapınız</p>
-                <div class="mt-5 text-left">
-
-                  <form  #loginForm="ngForm">
-                        <label  class="block mb-2" style="color:#4c566a">Kullanıcı Adı</label>
-                        <span class="p-input-icon-right block">
-                            <i class="pi pi-user"></i>
-                            <!-- <input name="username" placeholder="Kulanıcı Adı" formControlName="kullaniciAdi" type="text"
-                                pInputText class="w-full" required /> -->
-                                <input id="username" name="username" placeholder="Kulanıcı Adı" type="text" 
-                                pInputText class="w-full" pInputText [(ngModel)]="loginDto.username" required>
-                        </span>
-                        <label  class="block mb-2 mt-3" style="color:#4c566a">Şifre</label>
-                        <span class="p-input-icon-right block">
-                            <i class="pi pi-lock"></i>
-                            <!-- <input type="password" placeholder="Şifre" formControlName="password" name="password"
-                                pInputText required class="w-full" /> -->
-                                <input id="password" name="password" placeholder="Şifre" type="text" 
-                                pInputText class="w-full" pInputText [(ngModel)]="loginDto.password" type="password" required>
-                        </span>
-
-                        <!-- <p-checkbox label="Beni Hatırla" value="SaveInfo" [binary]="true" class="mt-5"></p-checkbox> -->
-                    </form>
-                    <div class="flex align-items-center justify-content-between mt-3 gap-3">
-                        <!-- <button pButton (click)="getTokens()" label="Giriş Yap" class="w-30rem"
-                            [disabled]="loginForm.invalid">
-                        </button> -->
-                        <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Giriş Yap" 
-                        (click)="getTokens()" class="w-auto mt-3" [disabled]="loginForm.form.invalid"></button>
-
+<div class="login-wrapper min-h-screen flex m-0 overflow-hidden">
+    <!-- Left Panel: Interactive Branding & Features (Hidden on mobile/tablet) -->
+    <div class="hidden lg:flex lg:col-7 flex-column justify-content-between p-6 relative overflow-hidden login-brand-side">
+        <!-- Glow effects -->
+        <div class="glow-orb-1"></div>
+        <div class="glow-orb-2"></div>
+        <div class="login-mesh-pattern"></div>
+        
+        <!-- Header -->
+        <div class="flex align-items-center gap-3 z-1">
+            <div class="brand-logo-container">
+                <i class="pi pi-book text-3xl text-teal-400"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-white m-0 tracking-wide">İNGİLİZ KÜLTÜR</h2>
+                <span class="text-xs text-teal-300 font-medium uppercase tracking-widest">Yönetim & CRM Paneli</span>
+            </div>
+        </div>
+        
+        <!-- Center Content: Copywriting & Feature Highlights -->
+        <div class="z-1 my-auto max-w-lg">
+            <h1 class="text-5xl font-extrabold text-white leading-tight mb-4">
+                Eğitim ve Alacak Takip <br><span class="text-teal-400">Tek Platformda.</span>
+            </h1>
+            <p class="text-slate-300 text-lg mb-6 leading-relaxed">
+                İngiliz Kültür Yabancı Dil Kursları için özel olarak tasarlanan CRM paneli ile öğrenci kayıtları, taksit takipleri, veli portalları ve muhasebe analizlerini profesyonelce yönetin.
+            </p>
+            
+            <!-- Features List -->
+            <div class="flex flex-column gap-4">
+                <div class="flex align-items-start gap-3 feature-item">
+                    <div class="feature-icon-box">
+                        <i class="pi pi-chart-line text-lg text-teal-400"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-white text-base font-semibold m-0 mb-1">Gecikme & Borç Takibi</h4>
+                        <p class="text-slate-400 text-sm m-0">Vadesi geçen taksitleri otomatik analiz edin ve velilere hatırlatın.</p>
+                    </div>
+                </div>
+                
+                <div class="flex align-items-start gap-3 feature-item">
+                    <div class="feature-icon-box">
+                        <i class="pi pi-credit-card text-lg text-teal-400"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-white text-base font-semibold m-0 mb-1">Ödeme Planı & Sözleşmeler</h4>
+                        <p class="text-slate-400 text-sm m-0">Saniyeler içinde ödeme planı oluşturun ve yazdırılabilir PDF çıktısı alın.</p>
+                    </div>
+                </div>
+                
+                <div class="flex align-items-start gap-3 feature-item">
+                    <div class="feature-icon-box">
+                        <i class="pi pi-shield text-lg text-teal-400"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-white text-base font-semibold m-0 mb-1">Veli ve Öğrenci Portalı</h4>
+                        <p class="text-slate-400 text-sm m-0">Velilerin online ödeme yapabileceği ve durum takip edebileceği güvenli alan.</p>
                     </div>
                 </div>
             </div>
         </div>
+        
+        <!-- Footer -->
+        <div class="z-1">
+            <p class="text-xs text-slate-500 m-0">© 2026 İngiliz Kültür Yabancı Dil Kursları. Tüm hakları saklıdır.</p>
+        </div>
+    </div>
 
-        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-            class="absolute bottom-0 w-screen" viewBox="0 0 1440 250">
-            <defs>
-                <linearGradient id="c" x1="50%" x2="50%" y1="0%" y2="100%">
-                    <stop offset="0%" stop-color="var(--primary-200)" />
-                    <stop offset="99.052%" stop-color="var(--primary-300)" />
-                </linearGradient>
-                <path id="b"
-                    d="M0 202c142.333-66.667 249-90 320-70 106.5 30 122 83.5 195 83.5h292c92.642-106.477 190.309-160.81 293-163 102.691-2.19 216.025 47.643 340 149.5v155.5H0V202z" />
-                <filter id="a" width="105.1%" height="124.3%" x="-2.6%" y="-12.8%" filterUnits="objectBoundingBox">
-                    <feOffset dy="-2" in="SourceAlpha" result="shadowOffsetOuter1" />
-                    <feGaussianBlur in="shadowOffsetOuter1" result="shadowBlurOuter1" stdDeviation="12" />
-                    <feColorMatrix in="shadowBlurOuter1" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.11 0" />
-                </filter>
-                <linearGradient id="d" x1="50%" x2="50%" y1="0%" y2="99.142%">
-                    <stop offset="0%" stop-color="var(--primary-300)" />
-                    <stop offset="100%" stop-color="var(--primary-500)" />
-                </linearGradient>
-            </defs>
-            <g fill="none" fill-rule="evenodd">
-                <g transform="translate(0 .5)">
-                    <use fill="#000" filter="url(#a)" xlink:href="#b" />
-                    <use fill="url(#c)" xlink:href="#b" />
-                </g>
-                <path fill="url(#d)"
-                    d="M0 107c225.333 61.333 364.333 92 417 92 79 0 194-79.5 293-79.5S914 244 1002 244s156-45 195-68.5c26-15.667 107-74.167 243-175.5v357.5H0V107z"
-                    transform="translate(0 .5)" />
-            </g>
-        </svg>
+    <!-- Right Panel: Form Card -->
+    <div class="col-12 lg:col-5 flex align-items-center justify-content-center p-4 bg-slate-900 login-form-side">
+        <!-- Floating shapes for aesthetic enhancement -->
+        <div class="glow-orb-form"></div>
+        
+        <div class="w-full max-w-md p-5 z-1">
+            <!-- Mobile Brand Header (shown only on small screens) -->
+            <div class="flex flex-column align-items-center text-center lg:hidden mb-5">
+                <div class="brand-logo-container mb-3">
+                    <i class="pi pi-book text-4xl text-teal-500"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white m-0">İNGİLİZ KÜLTÜR</h2>
+                <span class="text-xs text-teal-500 font-medium uppercase tracking-widest mt-1">Yönetim & CRM Paneli</span>
+            </div>
+            
+            <div class="mb-5 text-center lg:text-left">
+                <h2 class="text-3xl font-bold text-white mb-2">Hoş Geldiniz</h2>
+                <p class="text-slate-400 m-0 font-light">Lütfen sisteme erişmek için giriş bilgilerinizi giriniz.</p>
+            </div>
+            
+            <!-- Toast notification inside component -->
+            <p-toast></p-toast>
+            
+            <form #loginForm="ngForm" class="flex flex-column gap-4">
+                <div class="flex flex-column gap-2">
+                    <label for="username" class="text-slate-300 font-medium text-sm">Kullanıcı Adı</label>
+                    <span class="p-input-icon-left premium-input-wrapper">
+                        <i class="pi pi-user text-slate-400"></i>
+                        <input id="username" name="username" placeholder="Kullanıcı adınızı girin" type="text" 
+                               pInputText class="w-full premium-input" [(ngModel)]="loginDto.username" required autocomplete="username">
+                    </span>
+                </div>
+                
+                <div class="flex flex-column gap-2">
+                    <label for="password" class="text-slate-300 font-medium text-sm">Şifre</label>
+                    <span class="p-input-icon-left premium-input-wrapper">
+                        <i class="pi pi-lock text-slate-400"></i>
+                        <input id="password" name="password" placeholder="Şifrenizi girin" type="password" 
+                               pInputText class="w-full premium-input" [(ngModel)]="loginDto.password" required autocomplete="current-password">
+                    </span>
+                </div>
+                
+                <div class="flex align-items-center justify-content-between mt-2">
+                    <div class="flex align-items-center gap-2">
+                        <p-checkbox id="rememberMe" name="rememberMe" [binary]="true" [(ngModel)]="rememberMe" 
+                                    styleClass="premium-checkbox"></p-checkbox>
+                        <label for="rememberMe" class="text-slate-400 text-sm cursor-pointer select-none">Beni Hatırla</label>
+                    </div>
+                    <a href="javascript:void(0)" class="text-sm font-semibold text-teal-400 hover:text-teal-300 transition-colors">
+                        Şifremi Unuttum?
+                    </a>
+                </div>
+                
+                <button id="btnKaydet" name="btnKaydet" pButton pRipple type="submit"
+                        (click)="getTokens()" class="w-full premium-login-btn mt-3 py-3 border-none flex justify-content-center" 
+                        [disabled]="loginForm.form.invalid">
+                    <span class="font-bold text-base flex align-items-center gap-2">
+                        Giriş Yap <i class="pi pi-arrow-right"></i>
+                    </span>
+                </button>
+            </form>
+            
+            <!-- Quick help note -->
+            <div class="mt-6 text-center">
+                <p class="text-xs text-slate-500">
+                    Giriş yapmakta sorun mu yaşıyorsunuz? <br>
+                    <span class="text-slate-400">Sistem yöneticiniz ile iletişime geçin.</span>
+                </p>
+            </div>
+        </div>
     </div>
 </div>
+

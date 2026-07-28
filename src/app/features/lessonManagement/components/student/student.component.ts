@@ -6,60 +6,92 @@ import {
     MessageService,
 } from 'primeng/api';
 // My
-import { FamilyService } from '../../services/family.service';
+import { ParentService } from '../../services/parent.service';
 import { StudentService } from '../../services/student.service';
 import { StudentDto } from '../../models/studentDto';
 import { CreateStudentDto } from '../../models/createStudentDto';
 import { UpdateStudentDto } from '../../models/updateStudentDto';
-import { FamilyDto } from '../../models/familyDto';
+import { ParentDto } from '../../models/parentDto';
+import { BranchService } from '../../services/branch.service';
+import { BranchDto } from '../../models/branchDto';
+import { ClassroomService } from '../../services/classroom.service';
+import { ClassroomDto } from '../../models/classroomDto';
 
 @Component({
     selector: 'app-student',
     templateUrl: './student.component.html',
 })
 export class StudentComponent implements OnInit {
-    familyList!: FamilyDto[];
-    studentList!: StudentDto[];
+    parentList: ParentDto[] = [];
+    studentList: StudentDto[] = [];
+    branchList: BranchDto[] = [];
     studentUpdateModel = new UpdateStudentDto();
     studentSaveModel = new CreateStudentDto();
     showGuncelleDialog: boolean = false;
+    classroomList: ClassroomDto[] = [];
+
+    levelList = [
+        { label: 'Starter', value: 0 },
+        { label: 'A1', value: 1 },
+        { label: 'A2', value: 2 },
+        { label: 'B1', value: 3 },
+        { label: 'B2', value: 4 },
+        { label: 'C1', value: 5 },
+        { label: 'C2', value: 6 },
+        { label: 'ExamPrep', value: 7 },
+        { label: 'Kids', value: 8 }
+    ];
+
+    genderList = [
+        { label: 'Erkek', value: 'Erkek' },
+        { label: 'Kadın', value: 'Kadın' }
+    ];
+
     constructor(
         private studentService: StudentService,
-        private familyService: FamilyService,
+        private parentService: ParentService,
+        private branchService: BranchService,
+        private classroomService: ClassroomService,
         private messageService: MessageService,
         private confirmationService: ConfirmationService
     ) {}
     ngOnInit(): void {
-        // this.amacList =
-        //     [
-        //         {
-        //             id: 'any',
-        //             aciklama: 'stringstringstringstringstringstringstringstringstringstring',
-        //             aktifMi: 'string'
-        //         },
-        //         {
-        //             id: 'any',
-        //             aciklama: 'stringstringstringstringstringstringstringstringstringstring',
-        //             aktifMi: 'string'
-        //         },
-        //
-        //     ]
-
         this.getStudents();
-        this.getFamilies();
+        this.getParents();
+        this.getBranches();
+        this.getClassrooms();
     }
 
-    getFamilies() {
-        //var userName = localStorage.getItem('currentUser');
-        this.familyService.getAllAsync().subscribe(
-            (data) => {
-                this.familyList = data; //.body
+    getClassrooms() {
+        this.classroomService.getAllAsync().subscribe({
+            next: (data) => {
+                this.classroomList = data;
             },
+            error: (err) => {
+                console.error('Sınıflar yüklenemedi:', err);
+            }
+        });
+    }
 
+    getBranches() {
+        this.branchService.getAllAsync().subscribe({
+            next: (data) => {
+                this.branchList = data;
+            },
+            error: (err) => {
+                console.error('Şubeler yüklenemedi:', err);
+            }
+        });
+    }
+
+    getParents() {
+        this.parentService.getAllAsync().subscribe(
+            (data) => {
+                this.parentList = data;
+            },
             (error) => {
                 console.log(error);
                 if (error.status === 401) {
-                    // Display error message for 401 status code
                     console.log(
                         'Unauthorized: Please provide valid credentials.'
                     );
@@ -68,11 +100,8 @@ export class StudentComponent implements OnInit {
                         summary: 'Hata',
                         detail: 'Giriş Sayfasına Yönlendiriliyorsunuz',
                     });
-                   // sessionStorage.clear();
-                    window.location.href =
-                    'http://localhost:4200/#';
+                    window.location.href = 'http://localhost:4200/#';
                 } else {
-                    // Handle other error cases
                     console.error('An error occurred:', error);
                 }
             }
@@ -108,7 +137,6 @@ export class StudentComponent implements OnInit {
     }
 
     ekle() {
-        console.log('FamilyID = '+JSON.stringify(this.studentSaveModel.familyId))
         this.studentService.addAsync(this.studentSaveModel).subscribe({
             next: () => {
                 this.messageService.add({
@@ -148,6 +176,7 @@ export class StudentComponent implements OnInit {
                     detail: ' Güncellendi',
                 });
                 this.showGuncelleDialog = false;
+                this.getStudents();
             },
             error: (err) => {
                 this.messageService.add({
@@ -158,12 +187,11 @@ export class StudentComponent implements OnInit {
                 console.error('An error occurred:', err);
             },
         });
-        this.showGuncelleDialog = false;
     }
 
     guncelleDialog(value: any) {
         console.log(value);
-        this.studentUpdateModel = value;
+        this.studentUpdateModel = { ...value };
         this.showGuncelleDialog = true;
     }
 

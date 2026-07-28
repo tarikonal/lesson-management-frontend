@@ -8,6 +8,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { FormsModule } from '@angular/forms';
 import { AppConfigModule } from 'src/app/shared/layout/components/config/app.config.module';
 import { RippleModule } from 'primeng/ripple';
+import { ToastModule } from 'primeng/toast';
 
 @NgModule({
     imports: [
@@ -18,7 +19,8 @@ import { RippleModule } from 'primeng/ripple';
         CheckboxModule,
         FormsModule,
         AppConfigModule,
-        RippleModule
+        RippleModule,
+        ToastModule
     ],
     declarations: [Login2Component]
 })

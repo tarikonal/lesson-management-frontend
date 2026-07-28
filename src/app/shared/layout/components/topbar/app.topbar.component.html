@@ -1,8 +1,5 @@
 <div class="layout-topbar" [ngClass]="{'border-bottom-none': layoutService.config.topbarTheme !== 'light'}">
     <div class="layout-topbar-start">
-        <a class="layout-topbar-logo" routerLink="/">
-            <img src="assets/images/logo/logo.png" alt="Logo" />
-        </a>
         <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()" pRipple>
             <i class="pi pi-angle-right"></i>
         </a>

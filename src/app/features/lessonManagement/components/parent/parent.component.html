@@ -1,0 +1,310 @@
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Veli Yönetimi</span>
+            <span class="text-600 text-sm">Velileri tanımlayın, öğrencileri velilerle ilişkilendirin ve portal erişimlerini takip edin.</span>
+        </div>
+        <i class="pi pi-users text-primary text-3xl opacity-80"></i>
+    </div>
+
+    <div class="grid">
+        <!-- Sol taraf: Ekleme Formu -->
+        <div class="col-12 lg:col-4">
+            <div class="surface-50 border-round-md p-3 border-1 border-200 mb-3 text-sm">
+                <span class="text-900 font-semibold block mb-2">Aile ve Veli Eşleşmesi Nasıl Çalışır?</span>
+                <p class="m-0 p-0 text-600 line-height-3">
+                    <strong>CRM Mantığı:</strong> Öğrenciler sisteme kaydedilirken kardeşleri gruplamak için bir "Aile Grubu" (Örn: Yılmaz Ailesi) seçilir. 
+                    Ardından bu ekrandan veliler oluşturulur ve velinin yanındaki <strong>Öğrenci Ata (pi-user-plus)</strong> butonu kullanılarak öğrenciler bu veliye bağlanır. 
+                    Böylece kardeş öğrenciler aynı aile çatısı altında toplanırken, her bir öğrenciye anne, baba, vasi gibi farklı veliler atanmış olur.
+                </p>
+            </div>
+            <div class="p-3 border-1 border-100 border-round-lg bg-gray-50">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2">Yeni Veli Ekle</span>
+                <form #parentSaveForm="ngForm">
+                    <div class="grid formgrid p-fluid">
+                        <div class="field mb-3 col-12">
+                            <label for="name" class="font-medium text-800">Ad Soyad *</label>
+                            <input id="name" name="name" type="text" pInputText [(ngModel)]="parentSaveModel.name" placeholder="Örn: Ahmet Yılmaz" required class="border-round-md">
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="tcKimlikNo" class="font-medium text-800">TC Kimlik No</label>
+                            <p-inputMask id="tcKimlikNo" name="tcKimlikNo" mask="99999999999" [(ngModel)]="parentSaveModel.tcKimlikNo" placeholder="11 haneli TC no" styleClass="border-round-md"></p-inputMask>
+                        </div>
+                        
+                        <div class="field mb-3 col-12">
+                            <label for="phone" class="font-medium text-800">Telefon</label>
+                            <p-inputMask id="phone" name="phone" mask="(999) 999-9999" [(ngModel)]="parentSaveModel.phone" placeholder="(532) 123-4567" styleClass="border-round-md"></p-inputMask>
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="email" class="font-medium text-800">E-posta</label>
+                            <input id="email" name="email" type="email" pInputText [(ngModel)]="parentSaveModel.email" placeholder="ahmet@example.com" class="border-round-md">
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="occupation" class="font-medium text-800">Meslek</label>
+                            <input id="occupation" name="occupation" type="text" pInputText [(ngModel)]="parentSaveModel.occupation" placeholder="Örn: Mühendis" class="border-round-md">
+                        </div>
+
+                        <div class="field mb-4 col-12">
+                            <label for="address" class="font-medium text-800">Adres</label>
+                            <textarea id="address" name="address" rows="3" pInputTextarea [(ngModel)]="parentSaveModel.address" placeholder="İkametgah adresi..." class="border-round-md"></textarea>
+                        </div>
+
+                        <!-- Portal Giriş Hesabı Bölümü -->
+                        <div class="field mb-3 col-12 flex align-items-center gap-2 pt-2 border-top-1 surface-border">
+                            <p-inputSwitch id="createPortal" name="createPortal" [(ngModel)]="parentSaveModel.createPortalAccount"></p-inputSwitch>
+                            <label for="createPortal" class="font-medium text-800 cursor-pointer">Portal Giriş Hesabı Oluştur</label>
+                        </div>
+
+                        <ng-container *ngIf="parentSaveModel.createPortalAccount">
+                            <div class="field mb-3 col-12">
+                                <label for="portalUsername" class="font-medium text-800">Portal Kullanıcı Adı *</label>
+                                <input id="portalUsername" name="portalUsername" type="text" pInputText [(ngModel)]="parentSaveModel.portalUsername" placeholder="veli_ahmet" [required]="parentSaveModel.createPortalAccount" class="border-round-md">
+                            </div>
+
+                            <div class="field mb-3 col-12">
+                                <label for="portalPassword" class="font-medium text-800">Portal Şifresi *</label>
+                                <input id="portalPassword" name="portalPassword" type="password" pInputText [(ngModel)]="parentSaveModel.portalPassword" placeholder="••••••••" [required]="parentSaveModel.createPortalAccount" class="border-round-md">
+                            </div>
+                        </ng-container>
+
+                        <div class="field col-12 flex justify-content-end">
+                            <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Veli Kaydet" icon="pi pi-plus" (click)="ekle()" class="w-full p-button-primary border-round-md py-2 font-bold" [disabled]="parentSaveForm.form.invalid"></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sağ taraf: Veli Listesi -->
+        <div class="col-12 lg:col-8">
+            <div class="p-table-container">
+                <p-table responsiveLayout="scroll" #dt [value]="parentList" [rows]="5" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="name" class="white-space-nowrap">Ad Soyad <p-sortIcon field="name"></p-sortIcon></th>
+                            <th pSortableColumn="tcKimlikNo" class="white-space-nowrap">TC Kimlik No <p-sortIcon field="tcKimlikNo"></p-sortIcon></th>
+                            <th pSortableColumn="phone" class="white-space-nowrap">Telefon <p-sortIcon field="phone"></p-sortIcon></th>
+                            <th>Öğrenciler</th>
+                            <th>Portal</th>
+                            <th style="width: 20%" class="text-center">İşlemler</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-parent>
+                        <tr>
+                            <td class="font-semibold text-900">{{ parent.name }}</td>
+                            <td>{{ parent.tcKimlikNo || '-' }}</td>
+                            <td>{{ parent.phone || '-' }}</td>
+                            <td>
+                                <div class="flex flex-column gap-1">
+                                    <span *ngFor="let child of (parent.children || [])" class="text-xs bg-blue-50 text-blue-700 border-round px-2 py-1 w-fit font-medium">
+                                        {{ child.studentName }} ({{ getRelationshipTypeLabel(child.relationshipType) }})
+                                        <i *ngIf="child.isFinancialResponsible" class="pi pi-money-bill text-green-600 text-xs ml-1" pTooltip="Finansal Sorumlu"></i>
+                                    </span>
+                                    <span *ngIf="!parent.children || parent.children.length === 0" class="text-500 text-xs italic">İlişkili öğrenci yok</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge" [ngClass]="parent.hasPortalAccess ? 'bg-green-50 text-green-700 font-semibold text-xs border-round px-2 py-1' : 'bg-orange-50 text-orange-700 font-semibold text-xs border-round px-2 py-1'">
+                                    {{ parent.hasPortalAccess ? 'Aktif' : 'Pasif' }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="flex justify-content-center gap-2">
+                                    <button pButton pRipple icon="pi pi-user-plus" class="p-button-rounded p-button-success p-button-sm" (click)="openAssignDialog(parent)" pTooltip="Öğrenci Ata" tooltipPosition="top"></button>
+                                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-warning p-button-sm" (click)="guncelleDialog(parent)" pTooltip="Düzenle" tooltipPosition="top"></button>
+                                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm" (click)="sil(parent.id)" pTooltip="Sil" tooltipPosition="top"></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="6" class="text-center p-4 text-500">Kayıtlı veli bulunmamaktadır.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Güncelleme Dialog'u -->
+<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '40rem'}" [modal]="true" header="Veli Düzenle" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <form #parentUpdateForm="ngForm" class="pt-3">
+            <div class="grid formgrid">
+                <div class="field mb-3 col-12">
+                    <label for="cloneName" class="font-medium text-800">Ad Soyad *</label>
+                    <input id="cloneName" name="cloneName" type="text" pInputText [(ngModel)]="parentUpdateModel.name" required class="border-round-md">
+                </div>
+                
+                <div class="field mb-3 col-12">
+                    <label for="cloneTc" class="font-medium text-800">TC Kimlik No</label>
+                    <p-inputMask id="cloneTc" name="cloneTc" mask="99999999999" [(ngModel)]="parentUpdateModel.tcKimlikNo" class="border-round-md"></p-inputMask>
+                </div>
+
+                <div class="field mb-3 col-12">
+                    <label for="clonePhone" class="font-medium text-800">Telefon</label>
+                    <p-inputMask id="clonePhone" name="clonePhone" mask="(999) 999-9999" [(ngModel)]="parentUpdateModel.phone" class="border-round-md"></p-inputMask>
+                </div>
+
+                <div class="field mb-3 col-12">
+                    <label for="cloneEmail" class="font-medium text-800">E-posta</label>
+                    <input id="cloneEmail" name="cloneEmail" type="email" pInputText [(ngModel)]="parentUpdateModel.email" class="border-round-md">
+                </div>
+
+                <div class="field mb-3 col-12">
+                    <label for="cloneOccupation" class="font-medium text-800">Meslek</label>
+                    <input id="cloneOccupation" name="cloneOccupation" type="text" pInputText [(ngModel)]="parentUpdateModel.occupation" class="border-round-md">
+                </div>
+
+                <div class="field mb-4 col-12">
+                    <label for="cloneAddress" class="font-medium text-800">Adres</label>
+                    <textarea id="cloneAddress" name="cloneAddress" rows="3" pInputTextarea [(ngModel)]="parentUpdateModel.address" class="border-round-md"></textarea>
+                </div>
+
+                <!-- Portal Hesabı Yönetimi Bölümü -->
+                <div class="field col-12 border-top-1 surface-border pt-3">
+                    <span class="text-900 font-bold block mb-2 text-md">Portal Giriş Hesabı Yönetimi</span>
+                </div>
+
+                <!-- Hesap var ise -->
+                <ng-container *ngIf="parentUpdateModel.id && hasPortalAccess(parentUpdateModel.id)">
+                    <div class="field mb-3 col-12 flex align-items-center gap-2">
+                        <p-inputSwitch id="deletePortal" name="deletePortal" [(ngModel)]="parentUpdateModel.deletePortalAccount"></p-inputSwitch>
+                        <label for="deletePortal" class="font-medium text-red-600 cursor-pointer">Portal Giriş Hesabını Devre Dışı Bırak / Sil</label>
+                    </div>
+
+                    <div class="field mb-3 col-12" *ngIf="!parentUpdateModel.deletePortalAccount">
+                        <label for="clonePassword" class="font-medium text-800">Şifreyi Değiştir (İsteğe Bağlı)</label>
+                        <input id="clonePassword" name="clonePassword" type="password" pInputText [(ngModel)]="parentUpdateModel.portalPassword" placeholder="Yeni şifre girin..." class="border-round-md">
+                        <small class="text-600 block mt-1">Veli portalı şifresini güncellemek için buraya yeni bir şifre girin. Değiştirmek istemiyorsanız boş bırakın.</small>
+                    </div>
+                </ng-container>
+
+                <!-- Hesap yok ise -->
+                <ng-container *ngIf="parentUpdateModel.id && !hasPortalAccess(parentUpdateModel.id)">
+                    <div class="field mb-3 col-12 flex align-items-center gap-2">
+                        <p-inputSwitch id="cloneCreatePortal" name="cloneCreatePortal" [(ngModel)]="parentUpdateModel.createPortalAccount"></p-inputSwitch>
+                        <label for="cloneCreatePortal" class="font-medium text-800 cursor-pointer">Portal Giriş Hesabı Oluştur</label>
+                    </div>
+
+                    <ng-container *ngIf="parentUpdateModel.createPortalAccount">
+                        <div class="field mb-3 col-12">
+                            <label for="clonePortalUsername" class="font-medium text-800">Portal Kullanıcı Adı *</label>
+                            <input id="clonePortalUsername" name="clonePortalUsername" type="text" pInputText [(ngModel)]="parentUpdateModel.portalUsername" placeholder="veli_ahmet" [required]="parentUpdateModel.createPortalAccount" class="border-round-md">
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="clonePortalPassword" class="font-medium text-800">Portal Şifresi *</label>
+                            <input id="clonePortalPassword" name="clonePortalPassword" type="password" pInputText [(ngModel)]="parentUpdateModel.portalPassword" placeholder="••••••••" [required]="parentUpdateModel.createPortalAccount" class="border-round-md">
+                        </div>
+                    </ng-container>
+                </ng-container>
+            </div>
+        </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showGuncelleDialog = false"></button>
+        <button pButton pRipple label="Güncellemeyi Kaydet" icon="pi pi-check" class="p-button-primary border-round-md font-bold" (click)="guncelle()" [disabled]="!parentUpdateModel.name"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- Öğrenci Atama Dialog'u -->
+<p-dialog [(visible)]="showAssignDialog" [style]="{width: '50rem'}" [modal]="true" header="Öğrenci Atama ve İlişki Yönetimi" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <div class="pt-3" *ngIf="selectedParentForAssign">
+            <div class="surface-50 p-3 border-round-md mb-4 border-1 border-100">
+                <span class="text-700 text-sm block mb-1">Seçilen Veli:</span>
+                <span class="text-900 font-bold text-xl block">{{ selectedParentForAssign.name }}</span>
+            </div>
+
+            <!-- Mevcut İlişkiler -->
+            <span class="text-900 font-bold block mb-2 text-md">Mevcut İlişkili Öğrenciler</span>
+            <p-table [value]="selectedParentForAssign.children || []" class="mb-4" styleClass="p-datatable-sm p-datatable-striped">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Öğrenci Adı</th>
+                        <th>İlişki Tipi</th>
+                        <th>Birincil İletişim</th>
+                        <th>Finansal Sorumlu</th>
+                        <th style="width: 15%" class="text-center">Kaldır</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-child>
+                    <tr>
+                        <td>{{ child.studentName }}</td>
+                        <td>{{ getRelationshipTypeLabel(child.relationshipType) }}</td>
+                        <td>
+                            <i class="pi" [ngClass]="child.isPrimaryContact ? 'pi-check-circle text-green-600' : 'pi-times-circle text-500'"></i>
+                        </td>
+                        <td>
+                            <i class="pi" [ngClass]="child.isFinancialResponsible ? 'pi-check-circle text-green-600' : 'pi-times-circle text-500'"></i>
+                        </td>
+                        <td class="text-center">
+                            <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removeStudent(selectedParentForAssign.id, child.studentId)"></button>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="5" class="text-center p-3 text-500">Bu veliye atanmış öğrenci bulunmamaktadır.</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+
+            <!-- Yeni İlişki Ekle -->
+            <span class="text-900 font-bold block mb-3 text-md border-top-1 surface-border pt-3">Yeni İlişki Ekle</span>
+            <form #assignForm="ngForm">
+                <div class="grid formgrid">
+                    <div class="field col-12 md:col-6 mb-3">
+                        <label for="studentDropdown" class="font-medium text-800">Öğrenci Seçin *</label>
+                        <p-dropdown 
+                            id="studentDropdown" 
+                            name="studentDropdown" 
+                            [options]="studentList" 
+                            optionLabel="name" 
+                            [(ngModel)]="assignModel.studentId" 
+                            optionValue="id"
+                            placeholder="Öğrenci arayın veya seçin" 
+                            [filter]="true" 
+                            filterBy="name"
+                            required
+                            styleClass="border-round-md">
+                        </p-dropdown>
+                    </div>
+
+                    <div class="field col-12 md:col-6 mb-3">
+                        <label for="relTypeDropdown" class="font-medium text-800">Yakınlık Derecesi</label>
+                        <p-dropdown 
+                            id="relTypeDropdown" 
+                            name="relTypeDropdown" 
+                            [options]="relationshipTypes" 
+                            [(ngModel)]="assignModel.relationshipType" 
+                            optionValue="value"
+                            optionLabel="label"
+                            styleClass="border-round-md">
+                        </p-dropdown>
+                    </div>
+
+                    <div class="field col-12 md:col-6 mb-3 flex align-items-center gap-2 pt-2">
+                        <p-inputSwitch id="primaryContact" name="primaryContact" [(ngModel)]="assignModel.isPrimaryContact"></p-inputSwitch>
+                        <label for="primaryContact" class="font-medium text-800 cursor-pointer">Birincil İletişim Kişisi</label>
+                    </div>
+
+                    <div class="field col-12 md:col-6 mb-3 flex align-items-center gap-2 pt-2">
+                        <p-inputSwitch id="financialResponsible" name="financialResponsible" [(ngModel)]="assignModel.isFinancialResponsible"></p-inputSwitch>
+                        <label for="financialResponsible" class="font-medium text-800 cursor-pointer">Finansal Olarak Sorumlu</label>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Kapat" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showAssignDialog = false"></button>
+        <button pButton pRipple label="İlişkiyi Ekle" icon="pi pi-user-plus" class="p-button-primary border-round-md font-bold" (click)="assignStudent()" [disabled]="!assignModel.studentId"></button>
+    </ng-template>
+</p-dialog>

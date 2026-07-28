@@ -13,6 +13,10 @@
 export class LessonDto { 
     id?: any;
     name?: string | null;
+    branchId?: string | null;
+    branchName?: string | null;
+    level?: number | null;
+    price?: number;
     guncelleyenKullaniciId?: any | null;
     ekleyenKullaniciId?: any | null;
     eklemeTarihi?:any;

@@ -12,6 +12,9 @@
 
 export class CreateLessonDto { 
     name?: any | null;
+    branchId?: string | null;
+    level?: number | null;
+    price?: number;
     ekleyenKullaniciId?: string | null;
 }
 

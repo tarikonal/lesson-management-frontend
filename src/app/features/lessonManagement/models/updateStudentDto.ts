@@ -13,7 +13,13 @@
 export class UpdateStudentDto { 
     id?: any;
     name?: string;
-    familyId?: any;
+    parentId?: string | null;
+    tcKimlikNo?: string | null;
+    gender?: string | null;
+    branchId?: string | null;
+    level?: number | null;
+    classroomId?: string | null;
+    studentNumber?: string | null;
     guncelleyenKullaniciId?: any | null;
     ekleyenKullaniciId?: any | null;
     eklemeTarihi?:any;

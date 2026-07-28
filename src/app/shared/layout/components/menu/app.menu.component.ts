@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { MenuItem, MessageService } from 'primeng/api';
 import { HttpClient } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, NavigationEnd } from '@angular/router';
 // My
 //import { AuthService } from 'src/app/core/services/auth.service';
 import { AuthService } from 'src/app/shared/layout/services/auth.service';
@@ -35,8 +35,20 @@ export class AppMenuComponent implements OnInit {
     
     async ngOnInit(): Promise<void> {
         console.log('ngOnInit: Başladı');
-        //await this.initiliazeTokens();
-        console.log('ngOnInit: initiliazeTokens Tamamlandı');
+        
+        // Listen to router navigation to rebuild menu on login/logout
+        this.router.events.subscribe((event) => {
+            if (event instanceof NavigationEnd) {
+                const hasToken = !!localStorage.getItem('accessToken');
+                if (hasToken && this.menus.length === 0) {
+                    this.createLessonManagementMenu();
+                } else if (!hasToken && this.menus.length > 0) {
+                    this.menus = [];
+                    this.model = [];
+                    this.items.next([]);
+                }
+            }
+        });
        
         if (localStorage.getItem('accessToken')) {
             await this.createLessonManagementMenu();
@@ -53,50 +65,114 @@ export class AppMenuComponent implements OnInit {
      async createLessonManagementMenu(): Promise<void> {
         console.log('createLessonManagementMenu: Başladı');
         
-        const lessonManagementMenu: MenuItem = {
-            label: 'Lesson Management',
-            icon: 'pi pi-book',
-            items: [
+        const role = localStorage.getItem('userRole');
+        this.menus = []; // Reset to avoid accumulation
+        
+        if (role === 'Parent') {
+            const parentMenu: MenuItem = {
+                label: 'Veli Paneli',
+                icon: 'pi pi-user',
+                items: [
+                    {
+                        label: 'Veli Portalı',
+                        icon: 'pi pi-home',
+                        routerLink: ['/lessonManagement/parent-portal/dashboard']
+                    },
+                    {
+                        label: 'Online Ödeme',
+                        icon: 'pi pi-credit-card',
+                        routerLink: ['/lessonManagement/parent-portal/pay']
+                    }
+                ]
+            };
+            this.menus.push(parentMenu);
+        } else {
+            const menuItems: MenuItem[] = [
                 {
-                    label: 'Lessons',
-                    icon: 'pi pi-address-book',
-                    routerLink: ['/lessonManagement/lesson']
+                    label: 'Sözleşme Kayıtları',
+                    icon: 'pi pi-file-edit',
+                    routerLink: ['/lessonManagement/enrollment']
                 },
                 {
-                    label: 'Family',
-                    icon: 'pi pi-home',
-                    routerLink: ['/lessonManagement/family']
+                    label: 'Ödeme ve Taksit Planları',
+                    icon: 'pi pi-credit-card',
+                    routerLink: ['/lessonManagement/payment-plan']
                 },
                 {
-                    label: 'Account',
-                    icon: 'pi pi-user',
-                    routerLink: ['/lessonManagement/account']
+                    label: 'Taksit Borç Takibi',
+                    icon: 'pi pi-bell',
+                    routerLink: ['/lessonManagement/installments']
                 },
                 {
-                    label: 'Session',
-                    icon: 'pi pi-cloud',
-                    routerLink: ['/lessonManagement/session']
+                    label: 'Ödeme Gecikme Analizi',
+                    icon: 'pi pi-chart-bar',
+                    routerLink: ['/lessonManagement/aging-report']
                 },
                 {
-                    label: 'Student',
+                    label: 'Öğrenci Yönetimi',
                     icon: 'pi pi-users',
                     routerLink: ['/lessonManagement/student']
                 },
                 {
-                    label: 'Teacher',
-                    icon: 'pi pi-user-edit',
-                    routerLink: ['/lessonManagement/teacher']
+                    label: 'Veli Yönetimi',
+                    icon: 'pi pi-user',
+                    routerLink: ['/lessonManagement/parent']
                 }
+            ];
 
-                
-            ]
-        };
+            if (role === 'Admin') {
+                menuItems.push(
+                    {
+                        label: 'Kullanıcı Yönetimi',
+                        icon: 'pi pi-key',
+                        routerLink: ['/lessonManagement/account']
+                    },
+                    {
+                        label: 'Dersler / Sınıflar',
+                        icon: 'pi pi-bookmark',
+                        routerLink: ['/lessonManagement/lesson']
+                    },
+                    {
+                        label: 'Şube Tanımları',
+                        icon: 'pi pi-building',
+                        routerLink: ['/lessonManagement/branch']
+                    },
+                    {
+                        label: 'Sınıf Tanımları',
+                        icon: 'pi pi-book',
+                        routerLink: ['/lessonManagement/classroom']
+                    },
+                    {
+                        label: 'Kur Ücretleri',
+                        icon: 'pi pi-money-bill',
+                        routerLink: ['/lessonManagement/level-price']
+                    },
+                    {
+                        label: 'Akademik Dönemler',
+                        icon: 'pi pi-calendar',
+                        routerLink: ['/lessonManagement/academic-period']
+                    }
+                );
+            }
 
-        this.menus.push(lessonManagementMenu);
+            menuItems.push({
+                label: 'Veli Portalı (Simüle)',
+                icon: 'pi pi-external-link',
+                routerLink: ['/lessonManagement/parent-portal/dashboard']
+            });
+
+            const lessonManagementMenu: MenuItem = {
+                label: 'İngiliz Kültür CRM',
+                icon: 'pi pi-book',
+                items: menuItems
+            };
+            this.menus.push(lessonManagementMenu);
+        }
+
+        this.model = this.menus;
         this.items.next(this.menus);
         console.log('createLessonManagementMenu: Tamamlandı');
     }
-
 
     
     // private async getTokens(authorizationRequest: authorizationRequest) {

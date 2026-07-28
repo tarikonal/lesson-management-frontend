@@ -1,0 +1,114 @@
+<div class="card shadow-2 border-round-xl p-4">
+    <div class="flex align-items-center justify-content-between mb-4">
+        <div>
+            <span class="text-900 text-2xl font-bold block mb-1">Şube Yönetimi</span>
+            <span class="text-600 text-sm">Dil okulu şubelerini tanımlayın, düzenleyin veya silin.</span>
+        </div>
+        <i class="pi pi-building text-primary text-3xl opacity-80"></i>
+    </div>
+
+    <div class="grid">
+        <!-- Sol taraf: Ekleme Formu -->
+        <div class="col-12 lg:col-4">
+            <div class="p-3 border-1 border-100 border-round-lg bg-gray-50">
+                <span class="text-900 font-bold block mb-3 text-lg border-bottom-1 surface-border pb-2">Yeni Şube Ekle</span>
+                <form #branchSaveForm="ngForm">
+                    <div class="grid formgrid p-fluid">
+                        <div class="field mb-3 col-12">
+                            <label for="name" class="font-medium text-800">Şube Adı *</label>
+                            <input id="name" name="name" type="text" pInputText [(ngModel)]="branchSaveModel.name" placeholder="Örn: Kadıköy Şubesi" required class="border-round-md">
+                        </div>
+                        
+                        <div class="field mb-3 col-12">
+                            <label for="phone" class="font-medium text-800">Telefon</label>
+                            <p-inputMask id="phone" name="phone" mask="(999) 999-9999" [(ngModel)]="branchSaveModel.phone" placeholder="(216) 123-4567" styleClass="border-round-md"></p-inputMask>
+                        </div>
+
+                        <div class="field mb-3 col-12">
+                            <label for="email" class="font-medium text-800">E-posta</label>
+                            <input id="email" name="email" type="email" pInputText [(ngModel)]="branchSaveModel.email" placeholder="karsiyaka@ingilizkultur.com" class="border-round-md">
+                        </div>
+
+                        <div class="field mb-4 col-12">
+                            <label for="address" class="font-medium text-800">Adres</label>
+                            <textarea id="address" name="address" rows="3" pInputTextarea [(ngModel)]="branchSaveModel.address" placeholder="Şube açık adresi..." class="border-round-md"></textarea>
+                        </div>
+
+                        <div class="field col-12 flex justify-content-end">
+                            <button id="btnKaydet" name="btnKaydet" pButton pRipple label="Şubeyi Kaydet" icon="pi pi-plus" (click)="ekle()" class="w-full p-button-primary border-round-md py-2 font-bold" [disabled]="branchSaveForm.form.invalid"></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sağ taraf: Şube Listesi -->
+        <div class="col-12 lg:col-8">
+            <div class="p-table-container">
+                <p-table responsiveLayout="scroll" #dt [value]="branchList" [rows]="5" [paginator]="true" styleClass="p-datatable-striped shadow-1 border-round-md overflow-hidden">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="name" class="white-space-nowrap">Şube Adı <p-sortIcon field="name"></p-sortIcon></th>
+                            <th pSortableColumn="phone" class="white-space-nowrap">Telefon <p-sortIcon field="phone"></p-sortIcon></th>
+                            <th pSortableColumn="email" class="white-space-nowrap">E-posta <p-sortIcon field="email"></p-sortIcon></th>
+                            <th>Adres</th>
+                            <th style="width: 15%" class="text-center">İşlemler</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-branch>
+                        <tr>
+                            <td class="font-semibold text-900">{{ branch.name }}</td>
+                            <td>{{ branch.phone || '-' }}</td>
+                            <td>{{ branch.email || '-' }}</td>
+                            <td class="max-w-15rem text-truncate" [pTooltip]="branch.address" tooltipPosition="top">{{ branch.address || '-' }}</td>
+                            <td class="text-center">
+                                <div class="flex justify-content-center gap-2">
+                                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-warning p-button-sm" (click)="guncelleDialog(branch)" pTooltip="Düzenle" tooltipPosition="top"></button>
+                                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm" (click)="sil(branch.id)" pTooltip="Sil" tooltipPosition="top"></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="5" class="text-center p-4 text-500">Kayıtlı şube bulunmamaktadır.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Güncelleme Dialog'u -->
+<p-dialog [(visible)]="showGuncelleDialog" [style]="{width: '40rem'}" [modal]="true" header="Şube Düzenle" styleClass="p-fluid border-round-xl overflow-hidden shadow-6">
+    <ng-template pTemplate="content">
+        <form #branchUpdateForm="ngForm" class="pt-3">
+            <div class="grid formgrid">
+                <div class="field mb-3 col-12">
+                    <label for="cloneName" class="font-medium text-800">Şube Adı *</label>
+                    <input id="cloneName" name="cloneName" type="text" pInputText [(ngModel)]="branchUpdateModel.name" required class="border-round-md">
+                </div>
+                
+                <div class="field mb-3 col-12">
+                    <label for="clonePhone" class="font-medium text-800">Telefon</label>
+                    <p-inputMask id="clonePhone" name="clonePhone" mask="(999) 999-9999" [(ngModel)]="branchUpdateModel.phone" class="border-round-md"></p-inputMask>
+                </div>
+
+                <div class="field mb-3 col-12">
+                    <label for="cloneEmail" class="font-medium text-800">E-posta</label>
+                    <input id="cloneEmail" name="cloneEmail" type="email" pInputText [(ngModel)]="branchUpdateModel.email" class="border-round-md">
+                </div>
+
+                <div class="field mb-4 col-12">
+                    <label for="cloneAddress" class="font-medium text-800">Adres</label>
+                    <textarea id="cloneAddress" name="cloneAddress" rows="3" pInputTextarea [(ngModel)]="branchUpdateModel.address" class="border-round-md"></textarea>
+                </div>
+            </div>
+        </form>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary border-round-md" (click)="showGuncelleDialog = false"></button>
+        <button pButton pRipple label="Güncellemeyi Kaydet" icon="pi pi-check" class="p-button-primary border-round-md font-bold" (click)="guncelle()" [disabled]="!branchUpdateModel.name"></button>
+    </ng-template>
+</p-dialog>

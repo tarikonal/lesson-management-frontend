@@ -1,102 +1,66 @@
 import { Component, OnInit } from '@angular/core';
-
-// Theme
-import {
-    ConfirmationService,
-    ConfirmEventType,
-    MessageService,
-} from 'primeng/api';
-
+import { ConfirmationService, ConfirmEventType, MessageService } from 'primeng/api';
 import { AccountService } from '../../services/account.service';
-import { RegisterDto } from '../../models/registerDto';
 
 @Component({
     selector: 'app-account',
     templateUrl: './account.component.html',
 })
 export class AccountComponent implements OnInit {
-    accountList!: RegisterDto[];
-    accountUpdateModel = new RegisterDto();
-    amacSaveModel = new RegisterDto();
+    accountList: any[] = [];
+    accountUpdateModel: any = { id: '', username: '', email: '', roleName: 'User' };
+    accountSaveModel: any = { username: '', email: '', password: '', roleName: 'User' };
     showGuncelleDialog: boolean = false;
+
+    roles = [
+        { label: 'Yönetici (Admin)', value: 'Admin' },
+        { label: 'Personel (User)', value: 'User' }
+    ];
+
     constructor(
         private accountService: AccountService,
         private messageService: MessageService,
         private confirmationService: ConfirmationService
     ) {}
-    ngOnInit(): void {
-        // this.amacList =
-        //     [
-        //         {
-        //             id: 'any',
-        //             aciklama: 'stringstringstringstringstringstringstringstringstringstring',
-        //             aktifMi: 'string'
-        //         },
-        //         {
-        //             id: 'any',
-        //             aciklama: 'stringstringstringstringstringstringstringstringstringstring',
-        //             aktifMi: 'string'
-        //         },
-        //
-        //     ]
 
+    ngOnInit(): void {
         this.getAccounts();
     }
 
     getAccounts() {
-        this.accountService.getAll().subscribe(
-            (data) => {
-                this.accountList = data; //.body
+        this.accountService.getAll().subscribe({
+            next: (data) => {
+                // Filter out Parent accounts from this list
+                this.accountList = data.filter((acc: any) => acc.roleName !== 'Parent');
             },
-
-            (error) => {
-                if (error.status === 401) {
-                    // Display error message for 401 status code
-                    console.log(
-                        'Unauthorized: Please provide valid credentials.'
-                    );
-                    this.messageService.add({
-                        severity: 'error',
-                        summary: 'Hata',
-                        detail: 'Giriş Sayfasına Yönlendiriliyorsunuz',
-                    });
-                    //sessionStorage.clear();
-                    window.location.href =
-                    'https://lessonManagement.tarikonal.com.tr';
-                } else {
-                    // Handle other error cases
-                    console.error('An error occurred:', error);
-                }
+            error: (error) => {
+                console.error('An error occurred:', error);
+                this.messageService.add({
+                    severity: 'error',
+                    summary: 'Hata',
+                    detail: 'Kullanıcı hesapları yüklenemedi.'
+                });
             }
-        );
+        });
     }
 
     ekle() {
-        this.accountService.add(this.amacSaveModel).subscribe({
+        this.accountService.add(this.accountSaveModel).subscribe({
             next: () => {
                 this.messageService.add({
                     severity: 'success',
                     summary: 'Başarılı',
-                    detail: 'Amaç Eklendi.',
+                    detail: 'Kullanıcı hesabı başarıyla oluşturuldu.',
                 });
-
+                this.accountSaveModel = { username: '', email: '', password: '', roleName: 'User' };
                 this.getAccounts();
             },
             error: (err) => {
-                //console.log(err);
-                if (err.error.status === 400) {
-                    this.messageService.add({
-                        severity: 'error',
-                        summary: 'Hata',
-                        detail: 'Eksik giriş yaptınız.',
-                    });
-                } else {
-                    this.messageService.add({
-                        severity: 'error',
-                        summary: 'Hata',
-                        detail: err.message,
-                    });
-                } //else
+                this.messageService.add({
+                    severity: 'error',
+                    summary: 'Hata',
+                    detail: err.error?.message || err.message || 'Kullanıcı oluşturulurken bir hata oluştu.'
+                });
             },
         });
     }
@@ -107,39 +71,38 @@ export class AccountComponent implements OnInit {
                 this.messageService.add({
                     severity: 'success',
                     summary: 'Başarılı',
-                    detail: ' Güncellendi',
+                    detail: 'Kullanıcı hesabı güncellendi.',
                 });
                 this.showGuncelleDialog = false;
+                this.getAccounts();
             },
             error: (err) => {
                 this.messageService.add({
                     severity: 'error',
                     summary: 'Hata',
-                    detail: err.message,
+                    detail: err.error?.message || err.message || 'Kullanıcı güncellenirken hata oluştu.'
                 });
             },
         });
-        this.showGuncelleDialog = false;
     }
 
     guncelleDialog(value: any) {
-        console.log(value);
-        this.accountUpdateModel = value;
+        this.accountUpdateModel = { ...value };
         this.showGuncelleDialog = true;
     }
 
     sil(id: any) {
         this.confirmationService.confirm({
-            message: 'Bu kaydı silmek istediğinize emin misiniz?',
-            header: 'Silme İşlemi',
-            icon: 'pi pi-info-circle',
+            message: 'Bu kullanıcı hesabını kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.',
+            header: 'Kullanıcı Sil',
+            icon: 'pi pi-exclamation-triangle',
             accept: () => {
                 this.accountService.delete(id).subscribe({
                     next: () => {
                         this.messageService.add({
                             severity: 'success',
                             summary: 'Başarılı',
-                            detail: ' silme işlemi başarılı',
+                            detail: 'Kullanıcı silindi.',
                         });
                         this.getAccounts();
                     },
@@ -147,29 +110,11 @@ export class AccountComponent implements OnInit {
                         this.messageService.add({
                             severity: 'error',
                             summary: 'Hata',
-                            detail: err.message,
+                            detail: err.error?.message || err.message || 'Kullanıcı silinirken hata oluştu.'
                         });
                     },
                 });
-            },
-            reject: (type: any) => {
-                switch (type) {
-                    case ConfirmEventType.REJECT:
-                        this.messageService.add({
-                            severity: 'error',
-                            summary: 'Reddedildi',
-                            detail: ' silme işlemini iptal ettiniz',
-                        });
-                        break;
-                    case ConfirmEventType.CANCEL:
-                        this.messageService.add({
-                            severity: 'warn',
-                            summary: 'İptal Edildi',
-                            detail: ' silme işleminden çıktınız.',
-                        });
-                        break;
-                }
-            },
+            }
         });
     }
 }

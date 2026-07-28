@@ -23,32 +23,55 @@ import { MessageService } from 'primeng/api';
 // My Modules
 import { LessonManagementRoutingModule } from './lessonManagement-routing.module';
 // My Services
-import { TeacherService } from './services/teacher.service';
 import { StudentService } from './services/student.service';
 import { LessonService } from './services/lesson.service';
-import { SessionService } from './services/session.service';
 import { AccountService } from './services/account.service';
-import { FamilyService } from './services/family.service';
+import { BranchService } from './services/branch.service';
+import { AcademicPeriodService } from './services/academic-period.service';
+import { ParentService } from './services/parent.service';
+import { EnrollmentService } from './services/enrollment.service';
+import { PaymentPlanService } from './services/payment-plan.service';
+import { InstallmentService } from './services/installment.service';
+import { PaymentService } from './services/payment.service';
+import { CrmDashboardService } from './services/crm-dashboard.service';
+import { ParentPortalService } from './services/parent-portal.service';
+import { ReminderService } from './services/reminder.service';
+import { AgingReportService } from './services/aging-report.service';
+import { LevelPriceService } from './services/level-price.service';
+import { ClassroomService } from './services/classroom.service';
 // My Components
-import { SessionComponent } from './components/session/session.component';
 import { AccountComponent } from './components/account/account.component';
-import { TeacherComponent } from './components/teacher/teacher.component';
 import { StudentComponent } from './components/student/student.component';
 import { LessonComponent } from './components/lesson/lesson.component';
-import { FamilyComponent } from './components/family/family.component';
-//import { Login2Module } from './components/login2/login2.module';
-//import { Login2Component } from './components/login2/login2.component';
+import { BranchComponent } from './components/branch/branch.component';
+import { AcademicPeriodComponent } from './components/academic-period/academic-period.component';
+import { ParentComponent } from './components/parent/parent.component';
+import { EnrollmentComponent } from './components/enrollment/enrollment.component';
+import { PaymentPlanComponent } from './components/payment-plan/payment-plan.component';
+import { InstallmentsComponent } from './components/installments/installments.component';
+import { AgingReportComponent } from './components/aging-report/aging-report.component';
+import { ParentPortalDashboardComponent } from './components/parent-portal/parent-portal-dashboard.component';
+import { ParentPortalPayComponent } from './components/parent-portal/parent-portal-pay.component';
+import { LevelPriceComponent } from './components/level-price/level-price.component';
+import { ClassroomComponent } from './components/classroom/classroom.component';
 
 
 @NgModule({
     declarations: [
-        TeacherComponent,
         StudentComponent,
         LessonComponent,
-        SessionComponent,
         AccountComponent,
-        FamilyComponent,
-        //Login2Component
+        BranchComponent,
+        AcademicPeriodComponent,
+        ParentComponent,
+        EnrollmentComponent,
+        PaymentPlanComponent,
+        InstallmentsComponent,
+        AgingReportComponent,
+        ParentPortalDashboardComponent,
+        ParentPortalPayComponent,
+        LevelPriceComponent,
+        ClassroomComponent
     ],
     imports: [
         CommonModule,
@@ -73,13 +96,24 @@ import { FamilyComponent } from './components/family/family.component';
         CalendarModule
     ],
     providers: [ // Servisleri ekleyin.
-        TeacherService,       
         StudentService,
         LessonService,
-        SessionService,
         AccountService,
-        FamilyService,
-        MessageService
+        MessageService,
+        // CRM Services
+        BranchService,
+        AcademicPeriodService,
+        ParentService,
+        EnrollmentService,
+        PaymentPlanService,
+        InstallmentService,
+        PaymentService,
+        CrmDashboardService,
+        ParentPortalService,
+        ReminderService,
+        AgingReportService,
+        LevelPriceService,
+        ClassroomService
     ], 
 })
 export class LessonManagementModule {}
