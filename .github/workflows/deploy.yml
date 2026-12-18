@@ -1,0 +1,55 @@
+name: Deploy Frontend to GüzelHosting
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Inject production API URL
+        env:
+          BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }}
+        run: |
+          if [ -z "$BACKEND_API_URL" ]; then
+            echo "Missing GitHub Secret: BACKEND_API_URL" >&2
+            exit 1
+          fi
+          # Trailing slash zorunlu (frontend controller path birleştiriyor)
+          case "$BACKEND_API_URL" in
+            */) ;;
+            *) BACKEND_API_URL="${BACKEND_API_URL}/" ;;
+          esac
+          cat > src/environments/environment.prod.ts << EOF
+export const environment = {
+    backendUrl: '${BACKEND_API_URL}',
+    uygulamaId: 102,
+};
+EOF
+          echo "environment.prod.ts written for: $BACKEND_API_URL"
+
+      - name: Install & build
+        run: |
+          npm ci
+          npx ng build --configuration=production
+
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/avalon-ng/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          dangerous-clean-slate: false

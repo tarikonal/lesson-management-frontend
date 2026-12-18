@@ -1,5 +1,5 @@
 export const environment = {
-    backendUrl: 'http://localhost:8088/api/', // api Url
-    //backendUrlMenu: 'https://aaa/api/', // Yetki Api Url
+    // CI deploy sırasında GitHub Secret BACKEND_API_URL ile doldurulur
+    backendUrl: 'https://YOUR_API_HOST/api/',
     uygulamaId: 102,
 };
