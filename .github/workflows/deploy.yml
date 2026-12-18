@@ -40,7 +40,7 @@ jobs:
 
       - name: Install & build
         run: |
-          npm ci
+          npm install --no-fund --no-audit
           npx ng build --configuration=production
 
       - name: Deploy via FTP
