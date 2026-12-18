@@ -26,17 +26,16 @@ jobs:
             echo "Missing GitHub Secret: BACKEND_API_URL" >&2
             exit 1
           fi
-          # Trailing slash zorunlu (frontend controller path birleştiriyor)
           case "$BACKEND_API_URL" in
             */) ;;
             *) BACKEND_API_URL="${BACKEND_API_URL}/" ;;
           esac
-          cat > src/environments/environment.prod.ts << EOF
-export const environment = {
-    backendUrl: '${BACKEND_API_URL}',
-    uygulamaId: 102,
-};
-EOF
+          printf '%s\n' \
+            'export const environment = {' \
+            "    backendUrl: '${BACKEND_API_URL}'," \
+            '    uygulamaId: 102,' \
+            '};' \
+            > src/environments/environment.prod.ts
           echo "environment.prod.ts written for: $BACKEND_API_URL"
 
       - name: Install & build
